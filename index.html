@@ -59,7 +59,7 @@
                     <i data-lucide="trophy" class="w-5 h-5"></i>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Bolpur Subdivision Sports</h1>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Nanoor South Circle Sports</h1>
                     <p class="text-[11px] text-amber-400 font-semibold uppercase tracking-wider truncate">Official Winners &amp; Results Board</p>
                 </div>
             </div>
@@ -88,30 +88,12 @@
         <section id="view-public" class="space-y-6">
             <!-- Hero & Summary Banner -->
             <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
-                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
-                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> নানুর দক্ষিণ &amp; চক্রের
-                        </span>
-                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight">৪২ তম বার্ষিক ক্রীড়া &amp; প্রতিযোগিতা</h2>
-                        <p class="text-slate-300 text-sm sm:text-base mt-1.5 max-w-2xl">Filter Winners by Event Name, Category, Circle Name, or Medal Position.</p>
-                    </div>
-
-                    <!-- Medal Counters -->
-                    <div class="grid grid-cols-3 gap-3 shrink-0">
-                        <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-3.5 text-center min-w-[84px]">
-                            <div class="text-xs font-bold uppercase text-amber-300">Gold</div>
-                            <div id="stat-gold" class="text-2xl sm:text-3xl font-black mt-0.5">0</div>
-                        </div>
-                        <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-3.5 text-center min-w-[84px]">
-                            <div class="text-xs font-bold uppercase text-slate-300">Silver</div>
-                            <div id="stat-silver" class="text-2xl sm:text-3xl font-black mt-0.5">0</div>
-                        </div>
-                        <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-3.5 text-center min-w-[84px]">
-                            <div class="text-xs font-bold uppercase text-orange-300">Bronze</div>
-                            <div id="stat-bronze" class="text-2xl sm:text-3xl font-black mt-0.5">0</div>
-                        </div>
-                    </div>
+                <div class="relative z-10 flex flex-col items-center text-center max-w-3xl mx-auto">
+                    <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> নানুর দক্ষিণ চক্রের
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight">৪২ তম বার্ষিক ক্রীড়া প্রতিযোগিতা</h2>
+                    <p class="text-slate-300 text-sm sm:text-base mt-1.5 max-w-2xl mx-auto">Filter Winners by Event Name, Category, Circle Name, or Medal Position.</p>
                 </div>
 
                 <!-- Filter Bar -->
@@ -226,9 +208,16 @@
                             <input type="text" id="gh-path" onchange="saveGitHubConfig()" value="winners_db.json" placeholder="winners_db.json" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">GitHub API Token (repo scope)</label>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">GitHub API Token (repo / Contents R/W)</label>
                             <input type="password" id="gh-token" onchange="saveGitHubConfig()" placeholder="ghp_xxxxxxxxxxxx" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
                         </div>
+                    </div>
+                    <input type="hidden" id="gh-master-path" value="students_master.json">
+
+                    <!-- Sync Status & Error Diagnostics Banner -->
+                    <div id="gh-sync-status" class="mt-3 px-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-[11px] text-slate-300 flex items-center justify-between gap-2">
+                        <span>Ready to sync with GitHub. Ensure your token has <strong>repo</strong> (Classic) or <strong>Contents: Read &amp; Write</strong> (Fine-grained) permission.</span>
+                    </div>
                     </div>
                     <input type="hidden" id="gh-master-path" value="students_master.json">
 
@@ -334,122 +323,123 @@
                                 <button type="button" onclick="downloadSampleCSVTemplate()" class="text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1">
                                     <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Sample CSV Template
                                 </button>
-                                <button type="button" onclick="downloadMasterStudentsJSON()" class="text-emerald-700 hover:text-emerald-900 font-bold flex items-center gap-1">
-                                    <i data-lucide="file-json" class="w-3.5 h-3.5"></i> Export students_master.json
-                                </button>
-                            </div>
-                        </div>
+        function setGitHubStatus(message, type = 'info') {
+            const box = document.getElementById('gh-sync-status');
+            if (!box) return;
+            const styles = type === 'error'
+                ? 'mt-3 px-3.5 py-2.5 rounded-xl bg-rose-950/80 border border-rose-700 text-[11px] text-rose-200 flex items-center justify-between gap-2'
+                : type === 'success'
+                ? 'mt-3 px-3.5 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-700 text-[11px] text-emerald-200 flex items-center justify-between gap-2'
+                : 'mt-3 px-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-[11px] text-slate-300 flex items-center justify-between gap-2';
+            box.className = styles;
+            box.innerHTML = `<span>${escapeHtml(message)}</span>`;
+        }
 
-                        <!-- Admin Roster Filters (Event, Category, Circle, Search) -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
-                            <select id="admin-roster-event-filter" onchange="renderRoster()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
-                                <option value="ALL">Filter: All Events</option>
-                            </select>
-                            <select id="admin-roster-category-filter" onchange="renderRoster()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
-                                <option value="ALL">Filter: All Categories</option>
-                            </select>
-                            <select id="admin-roster-circle-filter" onchange="renderRoster()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
-                                <option value="ALL">Filter: All Circles</option>
-                            </select>
-                            <input type="text" id="admin-roster-search" oninput="renderRoster()" placeholder="Search Chest / Name..." class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
-                        </div>
-
-                        <!-- Filtered Roster List -->
-                        <div id="admin-roster-list" class="max-h-96 overflow-y-auto space-y-2 pr-1"></div>
-                    </div>
-                </div>
-
-                <!-- Published Winners Management Table -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                        <div>
-                            <h3 class="text-base font-extrabold text-slate-900">Published Results Log</h3>
-                            <p class="text-xs text-slate-500">Review or remove published winner positions before syncing to GitHub.</p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <select id="admin-table-event-filter" onchange="renderAdminTable()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800">
-                                <option value="ALL">All Events</option>
-                            </select>
-                            <select id="admin-table-category-filter" onchange="renderAdminTable()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800">
-                                <option value="ALL">All Categories</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-xs">
-                            <thead>
-                                <tr class="border-b border-slate-200 text-slate-400 uppercase text-[11px]">
-                                    <th class="py-2.5 px-3">Pos</th>
-                                    <th class="py-2.5 px-3">Chest No</th>
-                                    <th class="py-2.5 px-3">Athlete</th>
-                                    <th class="py-2.5 px-3">Event &amp; Category</th>
-                                    <th class="py-2.5 px-3">School &amp; Circle</th>
-                                    <th class="py-2.5 px-3 text-right">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="admin-winners-tbody" class="divide-y divide-slate-100"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-5 mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p class="font-semibold text-slate-700">Nanoor Circle Sports Championship Portal</p>
-            <p>Powered by GitHub Pages &amp; Master Excel/CSV Roster Sync</p>
-        </div>
-    </footer>
-
-    <script>
-        const DEFAULT_ATHLETES = [
-            {
-                chestNo: "101",
-                name: "Arjun Mondal",
-                school: "Bolpur High School",
-                circle: "Bolpur Urban",
-                event: "100m Sprint",
-                category: "Boys Under 14",
-                photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
-            },
-            {
-                chestNo: "102",
-                name: "Subham Ghosh",
-                school: "Illambazar High School",
-                circle: "Illambazar",
-                event: "100m Sprint",
-                category: "Boys Under 14",
-                photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80"
-            },
-            {
-                chestNo: "103",
-                name: "Rohan Chatterjee",
-                school: "Labpur Jadablal High School",
-                circle: "Labpur",
-                event: "100m Sprint",
-                category: "Boys Under 14",
-                photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80"
-            },
-            {
-                chestNo: "205",
-                name: "Ananya Sen",
-                school: "Santiniketan Siksha Satra",
-                circle: "Bolpur Rural",
-                event: "Long Jump",
-                category: "Girls Under 17",
-                photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80"
-            },
-            {
-                chestNo: "312",
-                name: "Priya Sarkar",
-                school: "Nanoor Chandidas Memorial High School",
-                circle: "Nanoor",
-                event: "200m Run",
-                category: "Girls Under 14",
-                photo: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=300&q=80"
+        function getGitHubHeaders(includeToken = true) {
+            const headers = {
+                'Accept': 'application/vnd.github+json',
+                'X-GitHub-Api-Version': '2022-11-28'
+            };
+            const token = (state.github.token || '').trim();
+            if (includeToken && token) {
+                headers['Authorization'] = `Bearer ${token}`;
             }
+            return headers;
+        }
+
+        function buildGitHubContentsUrl(owner, repo, filePath) {
+            const cleanPath = String(filePath || '')
+                .replace(/^\/+/, '')
+                .split('/')
+                .map(seg => encodeURIComponent(seg))
+                .join('/');
+            return `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${cleanPath}`;
+        }
+
+        async function fetchGitHubFileJson(filePath) {
+            const { owner, repo } = state.github;
+            const url = `${buildGitHubContentsUrl(owner, repo, filePath)}?t=${Date.now()}`;
+            const res = await fetch(url, {
+                headers: getGitHubHeaders(true),
+                cache: 'no-store'
+            });
+            if (!res.ok) return null;
+            const data = await res.json();
+            const binaryStr = atob(data.content.replace(/\s/g, ''));
+            const bytes = Uint8Array.from(binaryStr, c => c.charCodeAt(0));
+            const decodedText = new TextDecoder('utf-8').decode(bytes);
+            return { sha: data.sha, data: JSON.parse(decodedText) };
+        }
+
+        async function getLatestGitHubFileSha(filePath) {
+            const { owner, repo } = state.github;
+            const url = `${buildGitHubContentsUrl(owner, repo, filePath)}?t=${Date.now()}`;
+            const res = await fetch(url, {
+                headers: getGitHubHeaders(true),
+                cache: 'no-store'
+            });
+            if (res.status === 404) return null;
+            if (!res.ok) {
+                const errJson = await res.json().catch(() => ({}));
+                throw new Error(`Cannot read ${filePath} (HTTP ${res.status}: ${errJson.message || 'Check Repo/Token'})`);
+            }
+            const existing = await res.json();
+            return existing.sha || null;
+        }
+
+        function encodeUtf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = '';
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+            }
+            return btoa(binary);
+        }
+
+        async function putGitHubFileJson(filePath, payloadStr, commitMessage, knownSha) {
+            const { owner, repo, token } = state.github;
+            if (!token) throw new Error('GitHub API Token is missing.');
+            const apiUrl = buildGitHubContentsUrl(owner, repo, filePath);
+            const encodedContent = encodeUtf8ToBase64(payloadStr);
+
+            const attemptPut = async (shaToUse) => {
+                const putBody = {
+                    message: commitMessage,
+                    content: encodedContent
+                };
+                if (shaToUse) putBody.sha = shaToUse;
+
+                return await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers: {
+                        ...getGitHubHeaders(true),
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(putBody)
+                });
+            };
+
+            let currentSha = knownSha || await getLatestGitHubFileSha(filePath);
+            let putRes = await attemptPut(currentSha);
+
+            // Auto-recover from 409 SHA conflict or 422 stale SHA by fetching fresh SHA and retrying once
+            if (putRes.status === 409 || putRes.status === 422) {
+                currentSha = await getLatestGitHubFileSha(filePath);
+                putRes = await attemptPut(currentSha);
+            }
+
+            if (!putRes.ok) {
+                const errJson = await putRes.json().catch(() => ({}));
+                let hint = '';
+                if (putRes.status === 401) hint = ' — Invalid or expired GitHub Token.';
+                else if (putRes.status === 403 || putRes.status === 404) hint = ' — Check repository name and ensure token has "repo" or "Contents: Read & Write" permission.';
+                throw new Error(`HTTP ${putRes.status}: ${errJson.message || 'Request failed'}${hint}`);
+            }
+
+            const result = await putRes.json();
+            return result.content?.sha || currentSha;
+        }
         ];
 
         const DEFAULT_WINNERS = [
@@ -718,9 +708,12 @@
             const posFilter = document.getElementById('filter-position')?.value || 'ALL';
             const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
 
-            document.getElementById('stat-gold').textContent = state.winners.filter(w => Number(w.position) === 1).length;
-            document.getElementById('stat-silver').textContent = state.winners.filter(w => Number(w.position) === 2).length;
-            document.getElementById('stat-bronze').textContent = state.winners.filter(w => Number(w.position) === 3).length;
+            const statGold = document.getElementById('stat-gold');
+            const statSilver = document.getElementById('stat-silver');
+            const statBronze = document.getElementById('stat-bronze');
+            if (statGold) statGold.textContent = state.winners.filter(w => Number(w.position) === 1).length;
+            if (statSilver) statSilver.textContent = state.winners.filter(w => Number(w.position) === 2).length;
+            if (statBronze) statBronze.textContent = state.winners.filter(w => Number(w.position) === 3).length;
 
             const filtered = state.winners
                 .filter(w => {
@@ -1215,9 +1208,12 @@
             saveGitHubConfig();
             const { owner, repo, masterPath, token } = state.github;
             if (!owner || !repo || !token) {
-                showToast('Please fill GitHub Owner, Repo Name, and API Token.', 'error');
+                const msg = 'Please fill GitHub Owner, Repo Name, and API Token.';
+                setGitHubStatus(msg, 'error');
+                showToast(msg, 'error');
                 return;
             }
+            setGitHubStatus(`Uploading ${state.athletes.length} students to ${masterPath || 'students_master.json'}...`, 'info');
             try {
                 state.github.masterSha = await putGitHubFileJson(
                     masterPath || 'students_master.json',
@@ -1225,9 +1221,40 @@
                     `Upload master students database (${state.athletes.length} athletes)`,
                     state.github.masterSha
                 );
-                showToast(`Master database (${state.athletes.length} students) saved permanently to GitHub!`, 'success');
+                const okMsg = `Master database (${state.athletes.length} students) saved permanently to ${masterPath || 'students_master.json'}!`;
+                setGitHubStatus(okMsg, 'success');
+                showToast(okMsg, 'success');
             } catch (err) {
-                showToast(`Master upload failed: ${err.message}`, 'error');
+                const errMsg = `Master upload failed: ${err.message}`;
+                setGitHubStatus(errMsg, 'error');
+                showToast(errMsg, 'error');
+            }
+        }
+
+        async function pushWinnersToGitHub() {
+            saveGitHubConfig();
+            const { owner, repo, path, token } = state.github;
+            if (!owner || !repo || !token) {
+                const msg = 'Please fill GitHub Owner, Repo Name, and API Token.';
+                setGitHubStatus(msg, 'error');
+                showToast(msg, 'error');
+                return;
+            }
+            setGitHubStatus(`Syncing ${state.winners.length} winners to ${path || 'winners_db.json'}...`, 'info');
+            try {
+                state.github.sha = await putGitHubFileJson(
+                    path || 'winners_db.json',
+                    buildWinnersJSONPayload(),
+                    `Update winners results (${new Date().toLocaleString()})`,
+                    state.github.sha
+                );
+                const okMsg = `Synced ${state.winners.length} winners to ${path || 'winners_db.json'} on GitHub!`;
+                setGitHubStatus(okMsg, 'success');
+                showToast(okMsg, 'success');
+            } catch (err) {
+                const errMsg = `GitHub Winners Sync failed: ${err.message}`;
+                setGitHubStatus(errMsg, 'error');
+                showToast(errMsg, 'error');
             }
         }
 
