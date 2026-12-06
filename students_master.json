@@ -1,0 +1,32 @@
+{
+  "updatedAt": "2026-12-06T15:54:08.002Z",
+  "athletes": [
+    {
+      "chestNo": "1001",
+      "name": "Sroy",
+      "school": "Posla",
+      "circle": "Nanoor",
+      "event": "100mtr Run",
+      "category": "Boy",
+      "photo": "https://banglaharaf.com/wp-content/uploads/2025/07/7555.jpg.webp"
+    },
+    {
+      "chestNo": "2014",
+      "name": "Rsinha",
+      "school": "kirnahar",
+      "circle": "nsouth",
+      "event": "200mtr Run",
+      "category": "Girl",
+      "photo": ""
+    },
+    {
+      "chestNo": "1004",
+      "name": "Kchunary",
+      "school": "labpur",
+      "circle": "labpur",
+      "event": "Long Jump",
+      "category": "Boy",
+      "photo": ""
+    }
+  ]
+}
