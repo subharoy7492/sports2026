@@ -1,7 +1,19 @@
 {
-  "updatedAt": "2026-12-06T15:57:46.679Z",
+  "updatedAt": "2026-12-06T16:00:51.920Z",
   "adminPin": "2026",
   "winners": [
+    {
+      "id": "w-1796572851914",
+      "chestNo": "1001",
+      "name": "Sroy",
+      "school": "Posla",
+      "circle": "Nanoor",
+      "photo": "https://banglaharaf.com/wp-content/uploads/2025/07/7555.jpg.webp",
+      "event": "100mtr Run",
+      "category": "Boy",
+      "position": 3,
+      "record": ""
+    },
     {
       "id": "w-1796572605746",
       "chestNo": "2014",
