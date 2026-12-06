@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T15:54:08.002Z",
+  "updatedAt": "2026-12-06T16:36:46.045Z",
   "athletes": [
     {
       "chestNo": "1001",
@@ -26,6 +26,15 @@
       "circle": "labpur",
       "event": "Long Jump",
       "category": "Boy",
+      "photo": ""
+    },
+    {
+      "chestNo": "1085",
+      "name": "sghosh",
+      "school": "nanoor",
+      "circle": "nsouth",
+      "event": "high jump",
+      "category": "girl",
       "photo": ""
     }
   ]
