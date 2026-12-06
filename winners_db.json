@@ -1,0 +1,74 @@
+{
+  "updatedAt": "2026-12-06T15:36:43.177Z",
+  "adminPin": "2026",
+  "athletes": [
+    {
+      "chestNo": "1001",
+      "name": "Sroy",
+      "school": "Posla",
+      "circle": "Nanoor",
+      "event": "100mtr Run",
+      "category": "Boy",
+      "photo": "https://banglaharaf.com/wp-content/uploads/2025/07/7555.jpg.webp"
+    },
+    {
+      "chestNo": "2014",
+      "name": "Smondal",
+      "school": "kirnahar",
+      "circle": "nsouth",
+      "event": "200mtr Run",
+      "category": "Girl",
+      "photo": ""
+    }
+  ],
+  "winners": [
+    {
+      "id": "w-1796570878961",
+      "chestNo": "1001",
+      "name": "Sroy",
+      "school": "Posla",
+      "circle": "Nanoor",
+      "photo": "https://banglaharaf.com/wp-content/uploads/2025/07/7555.jpg.webp",
+      "event": "100mtr Run",
+      "category": "Boy",
+      "position": 1,
+      "record": ""
+    },
+    {
+      "id": "w-1",
+      "chestNo": "101",
+      "name": "Arjun Mondal",
+      "school": "Bolpur High School",
+      "circle": "Bolpur Urban",
+      "event": "100m Sprint",
+      "category": "Boys Under 14",
+      "position": 1,
+      "record": "11.62s",
+      "photo": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
+    },
+    {
+      "id": "w-2",
+      "chestNo": "205",
+      "name": "Ananya Sen",
+      "school": "Santiniketan Siksha Satra",
+      "circle": "Bolpur Rural",
+      "event": "Long Jump",
+      "category": "Girls Under 17",
+      "position": 1,
+      "record": "4.85m",
+      "photo": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80"
+    },
+    {
+      "id": "w-3",
+      "chestNo": "102",
+      "name": "Subham Ghosh",
+      "school": "Illambazar High School",
+      "circle": "Illambazar",
+      "event": "100m Sprint",
+      "category": "Boys Under 14",
+      "position": 2,
+      "record": "11.89s",
+      "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80"
+    }
+  ]
+}
