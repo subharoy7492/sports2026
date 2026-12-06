@@ -1,31 +1,11 @@
 {
-  "updatedAt": "2026-12-06T15:38:26.877Z",
+  "updatedAt": "2026-12-06T15:57:46.679Z",
   "adminPin": "2026",
-  "athletes": [
-    {
-      "chestNo": "1001",
-      "name": "Sroy",
-      "school": "Posla",
-      "circle": "Nanoor",
-      "event": "100mtr Run",
-      "category": "Boy",
-      "photo": "https://banglaharaf.com/wp-content/uploads/2025/07/7555.jpg.webp"
-    },
-    {
-      "chestNo": "2014",
-      "name": "Smondal",
-      "school": "kirnahar",
-      "circle": "nsouth",
-      "event": "200mtr Run",
-      "category": "Girl",
-      "photo": ""
-    }
-  ],
   "winners": [
     {
-      "id": "w-1796571499224",
+      "id": "w-1796572605746",
       "chestNo": "2014",
-      "name": "Smondal",
+      "name": "Rsinha",
       "school": "kirnahar",
       "circle": "nsouth",
       "photo": "",
@@ -35,7 +15,19 @@
       "record": ""
     },
     {
-      "id": "w-1796570878961",
+      "id": "w-1796572583947",
+      "chestNo": "2014",
+      "name": "Smondal",
+      "school": "kirnahar",
+      "circle": "nsouth",
+      "photo": "",
+      "event": "200mtr Run",
+      "category": "Girl",
+      "position": 1,
+      "record": ""
+    },
+    {
+      "id": "w-1796572246961",
       "chestNo": "1001",
       "name": "Sroy",
       "school": "Posla",
