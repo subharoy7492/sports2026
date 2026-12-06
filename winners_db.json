@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T15:37:34.316Z",
+  "updatedAt": "2026-12-06T15:38:26.877Z",
   "adminPin": "2026",
   "athletes": [
     {
@@ -22,6 +22,18 @@
     }
   ],
   "winners": [
+    {
+      "id": "w-1796571499224",
+      "chestNo": "2014",
+      "name": "Smondal",
+      "school": "kirnahar",
+      "circle": "nsouth",
+      "photo": "",
+      "event": "200mtr Run",
+      "category": "Girl",
+      "position": 2,
+      "record": ""
+    },
     {
       "id": "w-1796570878961",
       "chestNo": "1001",
