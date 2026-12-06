@@ -1,7 +1,19 @@
 {
-  "updatedAt": "2026-12-06T16:00:55.633Z",
+  "updatedAt": "2026-12-06T16:03:46.956Z",
   "adminPin": "2026",
   "winners": [
+    {
+      "id": "w-1796573026947",
+      "chestNo": "1004",
+      "name": "Kchunary",
+      "school": "labpur",
+      "circle": "labpur",
+      "photo": "",
+      "event": "Long Jump",
+      "category": "Boy",
+      "position": 1,
+      "record": ""
+    },
     {
       "id": "w-1796572851914",
       "chestNo": "1001",
