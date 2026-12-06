@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolpur Subdivision Sports Winners &amp; Admin Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- SheetJS for Excel (.xlsx/.xls) & CSV parsing -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+        }
+        .silver-gradient {
+            background: linear-gradient(135deg, #f1f5f9 0%, #94a3b8 100%);
+        }
+        .bronze-gradient {
+            background: linear-gradient(135deg, #fdba74 0%, #c2410c 100%);
+        }
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.14);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased">
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md text-white border-b border-slate-800 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-slate-950 font-black shadow-md shrink-0">
+                    <i data-lucide="trophy" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Bolpur Subdivision Sports</h1>
+                    <p class="text-[11px] text-amber-400 font-semibold uppercase tracking-wider truncate">Official Winners &amp; Results Board</p>
+                </div>
+            </div>
+
+            <nav class="flex items-center gap-2 shrink-0">
+                <button id="nav-public-btn" onclick="switchTab('public')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 shadow-sm transition flex items-center gap-1.5">
+                    <i data-lucide="award" class="w-4 h-4"></i>
+                    <span>Winners Board</span>
+                </button>
+                <button id="nav-admin-btn" onclick="switchTab('admin')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <span>Admin Portal</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <!-- ===================================================================
+             PUBLIC VIEW: WINNERS SHOWCASE
+             =================================================================== -->
+        <section id="view-public" class="space-y-6">
+            <!-- Hero & Summary Banner -->
+            <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Annual Inter-Circle Athletics &amp; Sports
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight">Championship Podium &amp; Medalists</h2>
+                        <p class="text-slate-300 text-sm sm:text-base mt-1.5 max-w-2xl">Filter verified winners by Event Name, Category, Circle Name, or Medal Position.</p>
+                    </div>
+
+                    <!-- Medal Counters -->
+                    <div class="grid grid-cols-3 gap-3 shrink-0">
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-3.5 text-center min-w-[84px]">
+                            <div class="text-xs font-bold uppercase text-amber-300">Gold</div>
+                            <div id="stat-gold" class="text-2xl sm:text-3xl font-black mt-0.5">0</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-3.5 text-center min-w-[84px]">
+                            <div class="text-xs font-bold uppercase text-slate-300">Silver</div>
+                            <div id="stat-silver" class="text-2xl sm:text-3xl font-black mt-0.5">0</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-3.5 text-center min-w-[84px]">
+                            <div class="text-xs font-bold uppercase text-orange-300">Bronze</div>
+                            <div id="stat-bronze" class="text-2xl sm:text-3xl font-black mt-0.5">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="relative z-10 mt-6">
+                    <!-- Filter Controls -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-white p-3.5 rounded-2xl shadow-lg text-slate-800">
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Event Name</label>
+                            <select id="filter-event" onchange="renderWinners()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="ALL">All Sporting Events</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Category</label>
+                            <select id="filter-category" onchange="renderWinners()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="ALL">All Categories</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Circle Name</label>
+                            <select id="filter-circle" onchange="renderWinners()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="ALL">All Circles</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Medal Position</label>
+                            <select id="filter-position" onchange="renderWinners()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="ALL">All Positions (1st - 3rd)</option>
+                                <option value="1">1st Place (Gold)</option>
+                                <option value="2">2nd Place (Silver)</option>
+                                <option value="3">3rd Place (Bronze)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Search Winner / Chest No</label>
+                            <input type="text" id="filter-search" oninput="renderWinners()" placeholder="Name, Chest No, School..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Winners Grid -->
+            <div id="winners-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden bg-white rounded-3xl border border-slate-200 p-12 text-center shadow-sm">
+                <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="search-x" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-lg font-extrabold text-slate-800">No Matching Winner Cards</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">No published winners match your current Event, Category, Circle, or Medal filters.</p>
+                <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+                    Reset All Filters
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             ADMIN VIEW: POSITION ENTRY, MASTER EXCEL/CSV & GITHUB DEPLOYMENT
+             =================================================================== -->
+        <section id="view-admin" class="hidden space-y-6">
+            <!-- Admin PIN Gate -->
+            <div id="admin-lock-screen" class="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-8 text-center my-8">
+                <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="lock" class="w-7 h-7"></i>
+                </div>
+                <h2 class="text-xl font-extrabold text-slate-900">Admin Console Access</h2>
+                <p class="text-xs text-slate-500 mt-1">Enter your Admin PIN to assign positions by Chest Card No, filter the Master Roster, or sync with GitHub.</p>
+                <form onsubmit="unlockAdmin(event)" class="mt-5 space-y-3">
+                    <input type="password" id="admin-pin-input" placeholder="Enter Admin PIN" required class="w-full text-center tracking-widest text-lg font-extrabold bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition">
+                        Unlock Admin Console
+                    </button>
+                </form>
+            </div>
+
+            <!-- Unlocked Admin Workspace -->
+            <div id="admin-workspace" class="hidden space-y-6">
+                <!-- GitHub Deployment & API Token Bar -->
+                <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md border border-slate-800">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="github" class="w-5 h-5 text-amber-400"></i>
+                                <h2 class="text-lg font-extrabold">GitHub Live Database Sync &amp; Deployment</h2>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5">Connect your GitHub repository &amp; Personal Access Token to fetch or publish <code class="text-amber-300">winners_db.json</code> live.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="fetchFromGitHub(true)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+                                <i data-lucide="cloud-download" class="w-4 h-4 text-sky-400"></i>
+                                <span>Pull from GitHub</span>
+                            </button>
+                            <button type="button" onclick="pushToGitHub()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-extrabold text-slate-950 shadow-sm transition flex items-center gap-1.5">
+                                <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                                <span>Deploy &amp; Save to GitHub</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">GitHub Username / Owner</label>
+                            <input type="text" id="gh-owner" onchange="saveGitHubConfig()" placeholder="e.g. bolpur-sports" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Repository Name</label>
+                            <input type="text" id="gh-repo" onchange="saveGitHubConfig()" placeholder="e.g. winners-portal" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Database JSON Path</label>
+                            <input type="text" id="gh-path" onchange="saveGitHubConfig()" value="winners_db.json" placeholder="winners_db.json" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">GitHub API Token (repo scope)</label>
+                            <input type="password" id="gh-token" onchange="saveGitHubConfig()" placeholder="ghp_xxxxxxxxxxxx" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+
+                    <!-- Admin PIN Security Update Bar -->
+                    <div class="mt-4 pt-4 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 text-xs text-slate-300">
+                            <i data-lucide="key-round" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                            <span><strong class="text-white">Admin Security PIN:</strong> Change your login PIN below (also saved when you Deploy to GitHub).</span>
+                        </div>
+                        <form onsubmit="updateAdminPin(event)" class="flex items-center gap-2">
+                            <input type="password" id="new-admin-pin-input" minlength="4" placeholder="New PIN (min 4 chars)" required class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500 w-44">
+                            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold transition shrink-0">
+                                Update PIN
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Two-Column Workspace: Left = Position Entry, Right = Master Excel/CSV Roster & Filter -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Left Column: Position Result Form (5 cols) -->
+                    <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 bg-slate-50/70">
+                            <h3 class="text-base font-extrabold text-slate-900">Assign Position Result</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Enter Chest Card No or select a student from the filtered roster.</p>
+                        </div>
+                        <form id="result-form" onsubmit="handlePublishResult(event)" class="p-5 sm:p-6 space-y-4">
+                            <div>
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1">Chest Card No <span class="text-rose-500">*</span></label>
+                                <input type="text" id="input-chest" oninput="lookupStudentByChest(this.value)" placeholder="e.g. 101" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+
+                            <!-- Matched Student Preview Card -->
+                            <div id="matched-student-box" class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 transition">
+                                <p class="text-xs text-slate-400 font-semibold text-center py-2">Enter a Chest Card No above or click a student from the roster to verify Photo, Name, School &amp; Circle.</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Event Name <span class="text-rose-500">*</span></label>
+                                    <input type="text" id="input-event" list="event-suggestions" placeholder="e.g. 100m Sprint" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <datalist id="event-suggestions"></datalist>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Category</label>
+                                    <input type="text" id="input-category" list="category-suggestions" placeholder="e.g. Boys Under 14" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <datalist id="category-suggestions"></datalist>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Medal Position <span class="text-rose-500">*</span></label>
+                                    <select id="input-position" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                        <option value="1">1st Position (Gold)</option>
+                                        <option value="2">2nd Position (Silver)</option>
+                                        <option value="3">3rd Position (Bronze)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Timing / Distance (Optional)</label>
+                                    <input type="text" id="input-record" placeholder="e.g. 11.45s or 5.20m" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button type="submit" id="btn-publish-winner" disabled class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-slate-950 font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                <span>Publish Winner Card</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Right Column: Master Excel/CSV Upload & Filtered Preview (7 cols) -->
+                    <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="text-base font-extrabold text-slate-900">Master Student Excel / CSV Database</h3>
+                                <p class="text-xs text-slate-500">Upload Mother Copy (.xlsx / .csv) &amp; filter by Event Name or Category.</p>
+                            </div>
+                            <span id="roster-count-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-900 text-white">0 Students Loaded</span>
+                        </div>
+
+                        <div class="bg-slate-50 border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-4 mb-4 transition">
+                            <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                                <div class="text-xs text-slate-600">
+                                    <p class="font-bold text-slate-800">1. Upload Excel (.xlsx / .xls) or CSV File</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Columns: <code class="bg-white px-1 rounded border">Chest No</code>, <code class="bg-white px-1 rounded border">Event Name</code>, <code class="bg-white px-1 rounded border">Category</code>, <code class="bg-white px-1 rounded border">Name</code>, <code class="bg-white px-1 rounded border">School</code>, <code class="bg-white px-1 rounded border">Circle</code>, <code class="bg-white px-1 rounded border">Photo</code></p>
+                                </div>
+                                <label class="shrink-0 cursor-pointer bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2">
+                                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+                                    <span>Choose Excel / CSV</span>
+                                    <input type="file" id="excel-upload-input" accept=".xlsx,.xls,.csv" onchange="handleSpreadsheetUpload(event)" class="hidden">
+                                </label>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                <button type="button" onclick="downloadSampleCSVTemplate()" class="text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Sample CSV Template
+                                </button>
+                                <span class="text-slate-400">Supports multi-sheet Excel workbooks automatically</span>
+                            </div>
+                        </div>
+
+                        <!-- Admin Roster Filters (Event, Category, Circle, Search) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+                            <select id="admin-roster-event-filter" onchange="renderRoster()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="ALL">Filter: All Events</option>
+                            </select>
+                            <select id="admin-roster-category-filter" onchange="renderRoster()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="ALL">Filter: All Categories</option>
+                            </select>
+                            <select id="admin-roster-circle-filter" onchange="renderRoster()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="ALL">Filter: All Circles</option>
+                            </select>
+                            <input type="text" id="admin-roster-search" oninput="renderRoster()" placeholder="Search Chest / Name..." class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+
+                        <!-- Filtered Roster List -->
+                        <div id="admin-roster-list" class="max-h-96 overflow-y-auto space-y-2 pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- Published Winners Management Table -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900">Published Results Log</h3>
+                            <p class="text-xs text-slate-500">Review or remove published winner positions before syncing to GitHub.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="admin-table-event-filter" onchange="renderAdminTable()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800">
+                                <option value="ALL">All Events</option>
+                            </select>
+                            <select id="admin-table-category-filter" onchange="renderAdminTable()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800">
+                                <option value="ALL">All Categories</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-400 uppercase text-[11px]">
+                                    <th class="py-2.5 px-3">Pos</th>
+                                    <th class="py-2.5 px-3">Chest No</th>
+                                    <th class="py-2.5 px-3">Athlete</th>
+                                    <th class="py-2.5 px-3">Event &amp; Category</th>
+                                    <th class="py-2.5 px-3">School &amp; Circle</th>
+                                    <th class="py-2.5 px-3 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-winners-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p class="font-semibold text-slate-700">Bolpur Subdivision Sports Championship Portal</p>
+            <p>Powered by GitHub Pages &amp; Master Excel/CSV Roster Sync</p>
+        </div>
+    </footer>
+
+    <script>
+        const DEFAULT_ATHLETES = [
+            {
+                chestNo: "101",
+                name: "Arjun Mondal",
+                school: "Bolpur High School",
+                circle: "Bolpur Urban",
+                event: "100m Sprint",
+                category: "Boys Under 14",
+                photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
+            },
+            {
+                chestNo: "102",
+                name: "Subham Ghosh",
+                school: "Illambazar High School",
+                circle: "Illambazar",
+                event: "100m Sprint",
+                category: "Boys Under 14",
+                photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80"
+            },
+            {
+                chestNo: "103",
+                name: "Rohan Chatterjee",
+                school: "Labpur Jadablal High School",
+                circle: "Labpur",
+                event: "100m Sprint",
+                category: "Boys Under 14",
+                photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80"
+            },
+            {
+                chestNo: "205",
+                name: "Ananya Sen",
+                school: "Santiniketan Siksha Satra",
+                circle: "Bolpur Rural",
+                event: "Long Jump",
+                category: "Girls Under 17",
+                photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80"
+            },
+            {
+                chestNo: "312",
+                name: "Priya Sarkar",
+                school: "Nanoor Chandidas Memorial High School",
+                circle: "Nanoor",
+                event: "200m Run",
+                category: "Girls Under 14",
+                photo: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=300&q=80"
+            }
+        ];
+
+        const DEFAULT_WINNERS = [
+            {
+                id: "w-1",
+                chestNo: "101",
+                name: "Arjun Mondal",
+                school: "Bolpur High School",
+                circle: "Bolpur Urban",
+                event: "100m Sprint",
+                category: "Boys Under 14",
+                position: 1,
+                record: "11.62s",
+                photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
+            },
+            {
+                id: "w-2",
+                chestNo: "205",
+                name: "Ananya Sen",
+                school: "Santiniketan Siksha Satra",
+                circle: "Bolpur Rural",
+                event: "Long Jump",
+                category: "Girls Under 17",
+                position: 1,
+                record: "4.85m",
+                photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80"
+            },
+            {
+                id: "w-3",
+                chestNo: "102",
+                name: "Subham Ghosh",
+                school: "Illambazar High School",
+                circle: "Illambazar",
+                event: "100m Sprint",
+                category: "Boys Under 14",
+                position: 2,
+                record: "11.89s",
+                photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80"
+            }
+        ];
+
+        const state = {
+            adminPin: "2026",
+            isAdminUnlocked: false,
+            athletes: [...DEFAULT_ATHLETES],
+            winners: [...DEFAULT_WINNERS],
+            matchedAthlete: null,
+            github: {
+                owner: "",
+                repo: "",
+                path: "winners_db.json",
+                token: "",
+                sha: ""
+            }
+        };
+
+        function getFallbackAvatar(name) {
+            const label = encodeURIComponent((name || 'Athlete').trim());
+            return `https://placehold.co/300x300/1e293b/f8fafc?text=${label}`;
+        }
+
+        function loadFromBrowserCache() {
+            try {
+                const cachedPin = localStorage.getItem('bolpur_sports_admin_pin');
+                if (cachedPin && cachedPin.trim().length >= 4) {
+                    state.adminPin = cachedPin.trim();
+                }
+                const cachedAthletes = localStorage.getItem('bolpur_sports_athletes');
+                const cachedWinners = localStorage.getItem('bolpur_sports_winners');
+                const cachedGh = localStorage.getItem('bolpur_sports_gh_cfg');
+                if (cachedAthletes) {
+                    const parsed = JSON.parse(cachedAthletes);
+                    if (Array.isArray(parsed) && parsed.length > 0) state.athletes = parsed;
+                }
+                if (cachedWinners) {
+                    const parsedW = JSON.parse(cachedWinners);
+                    if (Array.isArray(parsedW)) state.winners = parsedW;
+                }
+                if (cachedGh) {
+                    state.github = { ...state.github, ...JSON.parse(cachedGh) };
+                }
+            } catch (e) {
+                console.warn('Cache load skipped:', e);
+            }
+        }
+
+        function saveToBrowserCache() {
+            try {
+                localStorage.setItem('bolpur_sports_athletes', JSON.stringify(state.athletes));
+                localStorage.setItem('bolpur_sports_winners', JSON.stringify(state.winners));
+            } catch (e) {
+                console.warn('Cache save skipped:', e);
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-emerald-900 text-white border-emerald-700'
+                : type === 'error'
+                ? 'bg-rose-900 text-white border-rose-700'
+                : 'bg-slate-900 text-white border-slate-700';
+            toast.className = `${colors} border px-4 py-3 rounded-xl shadow-lg text-xs font-bold flex items-center justify-between gap-3 pointer-events-auto transition-all`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function switchTab(tab) {
+            const publicView = document.getElementById('view-public');
+            const adminView = document.getElementById('view-admin');
+            const publicBtn = document.getElementById('nav-public-btn');
+            const adminBtn = document.getElementById('nav-admin-btn');
+
+            if (tab === 'admin') {
+                publicView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                adminBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 shadow-sm transition flex items-center gap-1.5';
+                publicBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5';
+            } else {
+                adminView.classList.add('hidden');
+                publicView.classList.remove('hidden');
+                publicBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 shadow-sm transition flex items-center gap-1.5';
+                adminBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5';
+                renderWinners();
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function unlockAdmin(e) {
+            e.preventDefault();
+            const pinInput = document.getElementById('admin-pin-input');
+            const pin = pinInput ? pinInput.value.trim() : '';
+            if (pin === state.adminPin) {
+                state.isAdminUnlocked = true;
+                document.getElementById('admin-lock-screen').classList.add('hidden');
+                document.getElementById('admin-workspace').classList.remove('hidden');
+                populateFilterDropdowns();
+                renderRoster();
+                renderAdminTable();
+                if (window.lucide) lucide.createIcons();
+                showToast('Admin Console unlocked!', 'success');
+            } else {
+                showToast('Incorrect Admin PIN.', 'error');
+            }
+        }
+
+        function updateAdminPin(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-admin-pin-input');
+            const newPin = input ? input.value.trim() : '';
+            if (newPin.length < 4) {
+                showToast('PIN must be at least 4 characters long.', 'error');
+                return;
+            }
+            state.adminPin = newPin;
+            localStorage.setItem('bolpur_sports_admin_pin', newPin);
+            input.value = '';
+            showToast('Admin PIN updated! Click "Deploy & Save to GitHub" to persist globally.', 'success');
+        }
+
+        function getAllDatabaseEvents() {
+            const set = new Set();
+            state.athletes.forEach(a => {
+                if (Array.isArray(a.events)) a.events.forEach(ev => ev && set.add(ev.trim()));
+                if (a.event) set.add(a.event.trim());
+            });
+            state.winners.forEach(w => {
+                if (w.event) set.add(w.event.trim());
+            });
+            return Array.from(set).filter(Boolean).sort();
+        }
+
+        function getAllDatabaseCategories() {
+            const set = new Set();
+            state.athletes.forEach(a => {
+                if (Array.isArray(a.categories)) a.categories.forEach(cat => cat && set.add(cat.trim()));
+                if (a.category) set.add(a.category.trim());
+            });
+            state.winners.forEach(w => {
+                if (w.category) set.add(w.category.trim());
+            });
+            return Array.from(set).filter(Boolean).sort();
+        }
+
+        function getAllDatabaseCircles() {
+            const set = new Set();
+            state.athletes.forEach(a => { if (a.circle) set.add(a.circle.trim()); });
+            state.winners.forEach(w => { if (w.circle) set.add(w.circle.trim()); });
+            return Array.from(set).filter(Boolean).sort();
+        }
+
+        function populateFilterDropdowns() {
+            const events = getAllDatabaseEvents();
+            const categories = getAllDatabaseCategories();
+            const circles = getAllDatabaseCircles();
+
+            const fillSelect = (id, items, defaultLabel) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const prev = el.value;
+                el.innerHTML = `<option value="ALL">${defaultLabel}</option>` +
+                    items.map(item => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join('');
+                if (items.includes(prev)) el.value = prev;
+            };
+
+            fillSelect('filter-event', events, 'All Sporting Events');
+            fillSelect('filter-category', categories, 'All Categories');
+            fillSelect('filter-circle', circles, 'All Circles');
+
+            fillSelect('admin-roster-event-filter', events, 'Filter: All Events');
+            fillSelect('admin-roster-category-filter', categories, 'Filter: All Categories');
+            fillSelect('admin-roster-circle-filter', circles, 'Filter: All Circles');
+
+            fillSelect('admin-table-event-filter', events, 'All Events');
+            fillSelect('admin-table-category-filter', categories, 'All Categories');
+
+            const eventDatalist = document.getElementById('event-suggestions');
+            if (eventDatalist) {
+                eventDatalist.innerHTML = events.map(ev => `<option value="${escapeHtml(ev)}">`).join('');
+            }
+            const catDatalist = document.getElementById('category-suggestions');
+            if (catDatalist) {
+                catDatalist.innerHTML = categories.map(cat => `<option value="${escapeHtml(cat)}">`).join('');
+            }
+        }
+
+        function resetFilters() {
+            if (document.getElementById('filter-event')) document.getElementById('filter-event').value = 'ALL';
+            if (document.getElementById('filter-category')) document.getElementById('filter-category').value = 'ALL';
+            if (document.getElementById('filter-circle')) document.getElementById('filter-circle').value = 'ALL';
+            if (document.getElementById('filter-position')) document.getElementById('filter-position').value = 'ALL';
+            if (document.getElementById('filter-search')) document.getElementById('filter-search').value = '';
+            renderWinners();
+        }
+
+        function renderWinners() {
+            const grid = document.getElementById('winners-grid');
+            const emptyState = document.getElementById('empty-state');
+            if (!grid) return;
+
+            const eventFilter = document.getElementById('filter-event')?.value || 'ALL';
+            const categoryFilter = document.getElementById('filter-category')?.value || 'ALL';
+            const circleFilter = document.getElementById('filter-circle')?.value || 'ALL';
+            const posFilter = document.getElementById('filter-position')?.value || 'ALL';
+            const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+
+            document.getElementById('stat-gold').textContent = state.winners.filter(w => Number(w.position) === 1).length;
+            document.getElementById('stat-silver').textContent = state.winners.filter(w => Number(w.position) === 2).length;
+            document.getElementById('stat-bronze').textContent = state.winners.filter(w => Number(w.position) === 3).length;
+
+            const filtered = state.winners
+                .filter(w => {
+                    if (eventFilter !== 'ALL' && w.event !== eventFilter) return false;
+                    if (categoryFilter !== 'ALL' && w.category !== categoryFilter) return false;
+                    if (circleFilter !== 'ALL' && w.circle !== circleFilter) return false;
+                    if (posFilter !== 'ALL' && String(w.position) !== posFilter) return false;
+                    if (search) {
+                        const blob = `${w.chestNo} ${w.name} ${w.school} ${w.circle} ${w.event} ${w.category}`.toLowerCase();
+                        if (!blob.includes(search)) return false;
+                    }
+                    return true;
+                })
+                .sort((a, b) => Number(a.position) - Number(b.position));
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState?.classList.remove('hidden');
+                return;
+            }
+
+            emptyState?.classList.add('hidden');
+            grid.innerHTML = filtered.map(w => {
+                const pos = Number(w.position);
+                const badgeClass = pos === 1 ? 'gold-gradient text-slate-950' : pos === 2 ? 'silver-gradient text-slate-900' : 'bronze-gradient text-white';
+                const posLabel = pos === 1 ? '1st • GOLD' : pos === 2 ? '2nd • SILVER' : '3rd • BRONZE';
+                const fallback = getFallbackAvatar(w.name);
+                const photoUrl = w.photo && w.photo.trim() ? w.photo.trim() : fallback;
+
+                return `
+                    <article class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden card-hover flex flex-col">
+                        <div class="p-4 flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70">
+                            <span class="px-3 py-1 rounded-full text-[11px] font-black tracking-wide shadow-sm ${badgeClass}">${posLabel}</span>
+                            <span class="text-xs font-extrabold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-xl">Chest #${escapeHtml(w.chestNo)}</span>
+                        </div>
+                        <div class="p-5 flex items-center gap-4">
+                            <img src="${escapeHtml(photoUrl)}" onerror="this.onerror=null;this.src='${fallback}'" alt="${escapeHtml(w.name)}" class="w-20 h-20 rounded-2xl object-cover border-2 border-slate-100 shadow-sm shrink-0 bg-slate-100">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                    <span class="text-[11px] font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-lg">${escapeHtml(w.event)}</span>
+                                    ${w.category ? `<span class="text-[11px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-lg">${escapeHtml(w.category)}</span>` : ''}
+                                </div>
+                                <h3 class="text-lg font-black text-slate-900 truncate">${escapeHtml(w.name)}</h3>
+                                <p class="text-xs font-semibold text-slate-600 truncate mt-0.5">${escapeHtml(w.school || 'School Not Specified')}</p>
+                                <div class="mt-2 flex items-center gap-2 text-[11px] font-bold text-slate-500">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                                        Circle: ${escapeHtml(w.circle || 'N/A')}
+                                    </span>
+                                    ${w.record ? `<span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">${escapeHtml(w.record)}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function lookupStudentByChest(rawChest) {
+            const chest = String(rawChest || '').trim().toLowerCase();
+            const box = document.getElementById('matched-student-box');
+            const submitBtn = document.getElementById('btn-publish-winner');
+            if (!box || !submitBtn) return;
+
+            if (!chest) {
+                state.matchedAthlete = null;
+                submitBtn.disabled = true;
+                box.innerHTML = `<p class="text-xs text-slate-400 font-semibold text-center py-2">Enter a Chest Card No above or click a student from the roster to verify Photo, Name, School &amp; Circle.</p>`;
+                return;
+            }
+
+            const athlete = state.athletes.find(a => String(a.chestNo).trim().toLowerCase() === chest);
+            if (!athlete) {
+                state.matchedAthlete = null;
+                submitBtn.disabled = true;
+                box.innerHTML = `<p class="text-xs text-rose-600 font-bold text-center py-2">No student found with Chest Card No "${escapeHtml(rawChest)}" in the loaded database.</p>`;
+                return;
+            }
+
+            state.matchedAthlete = athlete;
+            submitBtn.disabled = false;
+
+            const eventInput = document.getElementById('input-event');
+            const catInput = document.getElementById('input-category');
+            if (eventInput && athlete.event) eventInput.value = athlete.event;
+            if (catInput && athlete.category) catInput.value = athlete.category;
+
+            const fallback = getFallbackAvatar(athlete.name);
+            const photoUrl = athlete.photo && athlete.photo.trim() ? athlete.photo.trim() : fallback;
+
+            box.innerHTML = `
+                <div class="flex items-center gap-3.5">
+                    <img src="${escapeHtml(photoUrl)}" onerror="this.onerror=null;this.src='${fallback}'" alt="${escapeHtml(athlete.name)}" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0 bg-white">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">Verified Chest #${escapeHtml(athlete.chestNo)}</span>
+                            ${athlete.category ? `<span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md truncate">${escapeHtml(athlete.category)}</span>` : ''}
+                        </div>
+                        <h4 class="text-sm font-black text-slate-900 truncate mt-1">${escapeHtml(athlete.name)}</h4>
+                        <p class="text-xs font-semibold text-slate-600 truncate">${escapeHtml(athlete.school)}</p>
+                        <p class="text-[11px] font-bold text-indigo-700 mt-0.5">Circle: ${escapeHtml(athlete.circle)} ${athlete.event ? `• Event: ${escapeHtml(athlete.event)}` : ''}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectRosterAthlete(chestNo) {
+            const chestInput = document.getElementById('input-chest');
+            if (chestInput) {
+                chestInput.value = chestNo;
+                lookupStudentByChest(chestNo);
+                chestInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function handlePublishResult(e) {
+            e.preventDefault();
+            if (!state.matchedAthlete) {
+                showToast('Please enter a valid Chest Card No first.', 'error');
+                return;
+            }
+
+            const eventName = document.getElementById('input-event').value.trim();
+            const category = document.getElementById('input-category').value.trim() || state.matchedAthlete.category || '';
+            const position = Number(document.getElementById('input-position').value);
+            const record = document.getElementById('input-record').value.trim();
+
+            if (!eventName) {
+                showToast('Event Name is required.', 'error');
+                return;
+            }
+
+            const newWinner = {
+                id: 'w-' + Date.now(),
+                chestNo: state.matchedAthlete.chestNo,
+                name: state.matchedAthlete.name,
+                school: state.matchedAthlete.school,
+                circle: state.matchedAthlete.circle,
+                photo: state.matchedAthlete.photo,
+                event: eventName,
+                category,
+                position,
+                record
+            };
+
+            state.winners = state.winners.filter(
+                w => !(w.event === eventName && w.category === category && Number(w.position) === position)
+            );
+            state.winners.unshift(newWinner);
+
+            saveToBrowserCache();
+            populateFilterDropdowns();
+            renderWinners();
+            renderAdminTable();
+
+            document.getElementById('input-chest').value = '';
+            document.getElementById('input-record').value = '';
+            lookupStudentByChest('');
+            showToast(`Published ${newWinner.name} (Position #${position}) for ${eventName}!`, 'success');
+        }
+
+        function renderRoster() {
+            const list = document.getElementById('admin-roster-list');
+            const badge = document.getElementById('roster-count-badge');
+            if (!list) return;
+
+            const evFilter = document.getElementById('admin-roster-event-filter')?.value || 'ALL';
+            const catFilter = document.getElementById('admin-roster-category-filter')?.value || 'ALL';
+            const cirFilter = document.getElementById('admin-roster-circle-filter')?.value || 'ALL';
+            const search = (document.getElementById('admin-roster-search')?.value || '').trim().toLowerCase();
+
+            const filtered = state.athletes.filter(a => {
+                if (evFilter !== 'ALL' && a.event !== evFilter) return false;
+                if (catFilter !== 'ALL' && a.category !== catFilter) return false;
+                if (cirFilter !== 'ALL' && a.circle !== cirFilter) return false;
+                if (search) {
+                    const blob = `${a.chestNo} ${a.name} ${a.school} ${a.circle} ${a.event} ${a.category}`.toLowerCase();
+                    if (!blob.includes(search)) return false;
+                }
+                return true;
+            });
+
+            if (badge) badge.textContent = `${filtered.length} / ${state.athletes.length} Students`;
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="text-center py-8 text-xs text-slate-400 font-semibold">No students match the selected Event, Category, or Circle filter.</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.slice(0, 150).map(a => {
+                const fallback = getFallbackAvatar(a.name);
+                const photoUrl = a.photo && a.photo.trim() ? a.photo.trim() : fallback;
+                return `
+                    <div onclick="selectRosterAthlete('${escapeHtml(a.chestNo)}')" class="cursor-pointer group flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${escapeHtml(photoUrl)}" onerror="this.onerror=null;this.src='${fallback}'" alt="${escapeHtml(a.name)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-[11px] font-black text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md">#${escapeHtml(a.chestNo)}</span>
+                                    <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(a.name)}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600 truncate mt-0.5">${escapeHtml(a.school)} • <strong class="text-slate-800">${escapeHtml(a.circle)}</strong></p>
+                                <div class="flex flex-wrap items-center gap-1 mt-1">
+                                    ${a.event ? `<span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded">${escapeHtml(a.event)}</span>` : ''}
+                                    ${a.category ? `<span class="text-[10px] font-bold bg-amber-50 text-amber-800 px-1.5 py-0.5 rounded">${escapeHtml(a.category)}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <span class="shrink-0 text-[11px] font-bold text-amber-700 bg-amber-100/70 group-hover:bg-amber-500 group-hover:text-slate-950 px-2.5 py-1.5 rounded-lg transition">
+                            Select
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-winners-tbody');
+            if (!tbody) return;
+
+            const evFilter = document.getElementById('admin-table-event-filter')?.value || 'ALL';
+            const catFilter = document.getElementById('admin-table-category-filter')?.value || 'ALL';
+
+            const rows = state.winners.filter(w => {
+                if (evFilter !== 'ALL' && w.event !== evFilter) return false;
+                if (catFilter !== 'ALL' && w.category !== catFilter) return false;
+                return true;
+            });
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 font-semibold">No published results yet.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map(w => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-black text-slate-900">#${escapeHtml(w.position)}</td>
+                    <td class="py-2.5 px-3 font-bold text-slate-700">${escapeHtml(w.chestNo)}</td>
+                    <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(w.name)}</td>
+                    <td class="py-2.5 px-3">
+                        <div class="font-bold text-indigo-700">${escapeHtml(w.event)}</div>
+                        <div class="text-[11px] text-slate-500">${escapeHtml(w.category || '')}</div>
+                    </td>
+                    <td class="py-2.5 px-3">
+                        <div class="font-semibold text-slate-800">${escapeHtml(w.school)}</div>
+                        <div class="text-[11px] text-slate-500">${escapeHtml(w.circle)}</div>
+                    </td>
+                    <td class="py-2.5 px-3 text-right">
+                        <button type="button" onclick="deleteWinner('${escapeHtml(w.id)}')" class="text-rose-600 hover:text-rose-800 font-bold text-xs px-2 py-1 rounded hover:bg-rose-50">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function parseSheetRowsToAthletes(rows) {
+            const pickField = (row, candidates) => {
+                const keys = Object.keys(row);
+                for (const c of candidates) {
+                    const exact = keys.find(k => k.trim().toLowerCase() === c.toLowerCase());
+                    if (exact && String(row[exact]).trim() !== '') return String(row[exact]).trim();
+                }
+                for (const c of candidates) {
+                    const partial = keys.find(k => k.trim().toLowerCase().includes(c.toLowerCase()));
+                    if (partial && String(row[partial]).trim() !== '') return String(row[partial]).trim();
+                }
+                return '';
+            };
+
+            return rows.map(row => {
+                const chestNo = pickField(row, ['chest no', 'chest card no', 'chest_no', 'chest', 'bib']);
+                const name = pickField(row, ['name', 'student name', 'athlete name', 'participant']);
+                if (!chestNo || !name) return null;
+                return {
+                    chestNo,
+                    name,
+                    school: pickField(row, ['school', 'school name', 'institution']),
+                    circle: pickField(row, ['circle', 'circle name', 'block']),
+                    event: pickField(row, ['event', 'event name', 'game', 'sport']),
+                    category: pickField(row, ['category', 'group', 'age group', 'division']),
+                    photo: pickField(row, ['photo', 'photo url', 'image', 'picture'])
+                };
+            }).filter(Boolean);
+        }
+
+        function downloadSampleCSVTemplate() {
+            const csv = [
+                'Chest No,Event Name,Category,Name,School,Circle,Photo',
+                '101,100m Sprint,Boys Under 14,Arjun Mondal,Bolpur High School,Bolpur Urban,https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+                '205,Long Jump,Girls Under 17,Ananya Sen,Santiniketan Siksha Satra,Bolpur Rural,https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80'
+            ].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'bolpur_sports_master_template.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-emerald-900 text-white border-emerald-700'
+                : type === 'error'
+                ? 'bg-rose-900 text-white border-rose-700'
+                : 'bg-slate-900 text-white border-slate-700';
+            toast.className = `${colors} border px-4 py-3 rounded-xl shadow-lg text-xs font-bold flex items-center justify-between gap-3 pointer-events-auto transition-all`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function switchTab(tab) {
+            const publicView = document.getElementById('view-public');
+            const adminView = document.getElementById('view-admin');
+            const publicBtn = document.getElementById('nav-public-btn');
+            const adminBtn = document.getElementById('nav-admin-btn');
+
+            if (tab === 'admin') {
+                publicView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                adminBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 shadow-sm transition flex items-center gap-1.5';
+                publicBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5';
+            } else {
+                adminView.classList.add('hidden');
+                publicView.classList.remove('hidden');
+                publicBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 shadow-sm transition flex items-center gap-1.5';
+                adminBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5';
+                renderWinners();
+            }
+            lucide.createIcons();
+        }
+
+        function unlockAdmin(e) {
+            e.preventDefault();
+            const pin = document.getElementById('admin-pin-input').value.trim();
+            if (pin === state.adminPin) {
+                state.isAdminUnlocked = true;
+                document.getElementById('admin-lock-screen').classList.add('hidden');
+                document.getElementById('admin-workspace').classList.remove('hidden');
+                populateFilterDropdowns();
+                renderRoster();
+                renderAdminTable();
+                lucide.createIcons();
+                showToast('Admin Console unlocked!', 'success');
+            } else {
+                showToast('Incorrect PIN. Default PIN is 2026.', 'error');
+            }
+        }
+
+        function getAllDatabaseEvents() {
+            const set = new Set();
+            state.athletes.forEach(a => {
+                if (Array.isArray(a.events)) a.events.forEach(ev => ev && set.add(ev.trim()));
+                if (a.event) set.add(a.event.trim());
+            });
+            state.winners.forEach(w => {
+                if (w.event) set.add(w.event.trim());
+            });
+            return Array.from(set).filter(Boolean).sort();
+        }
+
+        function getAllDatabaseCategories() {
+            const set = new Set();
+            state.athletes.forEach(a => {
+                if (Array.isArray(a.categories)) a.categories.forEach(cat => cat && set.add(cat.trim()));
+                if (a.category) set.add(a.category.trim());
+            });
+            state.winners.forEach(w => {
+                if (w.category) set.add(w.category.trim());
+            });
+            return Array.from(set).filter(Boolean).sort();
+        }
+
+        function getAllDatabaseCircles() {
+            const set = new Set();
+            state.athletes.forEach(a => { if (a.circle) set.add(a.circle.trim()); });
+            state.winners.forEach(w => { if (w.circle) set.add(w.circle.trim()); });
+            return Array.from(set).filter(Boolean).sort();
+        }
+
+        function populateFilterDropdowns() {
+            const events = getAllDatabaseEvents();
+            const categories = getAllDatabaseCategories();
+            const circles = getAllDatabaseCircles();
+
+            const fillSelect = (id, items, defaultLabel) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const prev = el.value;
+                el.innerHTML = `<option value="ALL">${defaultLabel}</option>` +
+                    items.map(item => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join('');
+                if (items.includes(prev)) el.value = prev;
+            };
+
+            fillSelect('filter-event', events, 'All Sporting Events');
+            fillSelect('filter-category', categories, 'All Categories');
+            fillSelect('filter-circle', circles, 'All Circles');
+
+            fillSelect('admin-roster-event-filter', events, 'Filter: All Events');
+            fillSelect('admin-roster-category-filter', categories, 'Filter: All Categories');
+            fillSelect('admin-roster-circle-filter', circles, 'Filter: All Circles');
+
+            fillSelect('admin-table-event-filter', events, 'All Events');
+            fillSelect('admin-table-category-filter', categories, 'All Categories');
+
+            const eventDatalist = document.getElementById('event-suggestions');
+            if (eventDatalist) {
+                eventDatalist.innerHTML = events.map(ev => `<option value="${escapeHtml(ev)}">`).join('');
+            }
+            const catDatalist = document.getElementById('category-suggestions');
+            if (catDatalist) {
+                catDatalist.innerHTML = categories.map(cat => `<option value="${escapeHtml(cat)}">`).join('');
+            }
+        }
+
+        function handleSpreadsheetUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    let allRows = [];
+                    workbook.SheetNames.forEach(sheetName => {
+                        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
+                        allRows = allRows.concat(rows);
+                    });
+
+                    const parsedAthletes = parseSheetRowsToAthletes(allRows);
+                    if (parsedAthletes.length === 0) {
+                        showToast('No valid student rows found. Check Chest No & Name columns.', 'error');
+                        return;
+                    }
+
+                    state.athletes = parsedAthletes;
+                    saveToBrowserCache();
+                    populateFilterDropdowns();
+                    renderRoster();
+                    showToast(`Loaded ${parsedAthletes.length} students from ${file.name}!`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Failed to read Excel/CSV file.', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function deleteWinner(id) {
+            state.winners = state.winners.filter(w => w.id !== id);
+            saveToBrowserCache();
+            populateFilterDropdowns();
+            renderWinners();
+            renderAdminTable();
+            showToast('Removed winner entry.', 'info');
+        }
+
+        function saveGitHubConfig() {
+            state.github.owner = document.getElementById('gh-owner').value.trim();
+            state.github.repo = document.getElementById('gh-repo').value.trim();
+            state.github.path = document.getElementById('gh-path').value.trim() || 'winners_db.json';
+            state.github.token = document.getElementById('gh-token').value.trim();
+            localStorage.setItem('bolpur_sports_gh_cfg', JSON.stringify(state.github));
+        }
+
+        function loadGitHubConfigInputs() {
+            if (document.getElementById('gh-owner')) document.getElementById('gh-owner').value = state.github.owner || '';
+            if (document.getElementById('gh-repo')) document.getElementById('gh-repo').value = state.github.repo || '';
+            if (document.getElementById('gh-path')) document.getElementById('gh-path').value = state.github.path || 'winners_db.json';
+            if (document.getElementById('gh-token')) document.getElementById('gh-token').value = state.github.token || '';
+        }
+
+        async function fetchFromGitHub(notify = false) {
+            const { owner, repo, path, token } = state.github;
+            if (!owner || !repo) {
+                if (notify) showToast('Enter GitHub Owner and Repository Name first.', 'error');
+                return;
+            }
+            try {
+                const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(path || 'winners_db.json')}`;
+                const headers = { 'Accept': 'application/vnd.github.v3+json' };
+                if (token) headers['Authorization'] = `token ${token}`;
+                const res = await fetch(url, { headers });
+                if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+                const data = await res.json();
+                state.github.sha = data.sha;
+                const decoded = JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g, '')))));
+                if (decoded.adminPin && String(decoded.adminPin).trim().length >= 4) {
+                    state.adminPin = String(decoded.adminPin).trim();
+                    localStorage.setItem('bolpur_sports_admin_pin', state.adminPin);
+                }
+                if (Array.isArray(decoded.athletes)) state.athletes = decoded.athletes;
+                if (Array.isArray(decoded.winners)) state.winners = decoded.winners;
+                saveToBrowserCache();
+                populateFilterDropdowns();
+                renderWinners();
+                renderRoster();
+                renderAdminTable();
+                if (notify) showToast('Synced database from GitHub!', 'success');
+            } catch (err) {
+                if (notify) showToast(`GitHub Pull failed: ${err.message}`, 'error');
+            }
+        }
+
+        async function pushToGitHub() {
+            saveGitHubConfig();
+            const { owner, repo, path, token } = state.github;
+            if (!owner || !repo || !token) {
+                showToast('Please fill GitHub Owner, Repo Name, and API Token.', 'error');
+                return;
+            }
+            try {
+                const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(path || 'winners_db.json')}`;
+                const getRes = await fetch(apiUrl, {
+                    headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
+                });
+                let sha = state.github.sha;
+                if (getRes.ok) {
+                    const existing = await getRes.json();
+                    sha = existing.sha;
+                }
+
+                const payloadStr = JSON.stringify({
+                    updatedAt: new Date().toISOString(),
+                    adminPin: state.adminPin,
+                    athletes: state.athletes,
+                    winners: state.winners
+                }, null, 2);
+                const base64Content = btoa(unescape(encodeURIComponent(payloadStr)));
+
+                const putBody = {
+                    message: `Update sports winners & roster (${new Date().toLocaleString()})`,
+                    content: base64Content
+                };
+                if (sha) putBody.sha = sha;
+
+                const putRes = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `token ${token}`,
+                        'Accept': 'application/vnd.github.v3+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(putBody)
+                });
+
+                if (!putRes.ok) {
+                    const errJson = await putRes.json().catch(() => ({}));
+                    throw new Error(errJson.message || `HTTP ${putRes.status}`);
+                }
+
+                const result = await putRes.json();
+                state.github.sha = result.content?.sha || sha;
+                showToast('Successfully deployed & saved database to GitHub!', 'success');
+            } catch (err) {
+                showToast(`GitHub Deploy failed: ${err.message}`, 'error');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadFromBrowserCache();
+            loadGitHubConfigInputs();
+            populateFilterDropdowns();
+            renderWinners();
+            renderRoster();
+            renderAdminTable();
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
