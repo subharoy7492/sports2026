@@ -222,7 +222,7 @@
                             <input type="text" id="gh-repo" onchange="saveGitHubConfig()" placeholder="e.g. winners-portal" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Database JSON Path</label>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Winners JSON Path</label>
                             <input type="text" id="gh-path" onchange="saveGitHubConfig()" value="winners_db.json" placeholder="winners_db.json" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
                         </div>
                         <div>
@@ -230,6 +230,7 @@
                             <input type="password" id="gh-token" onchange="saveGitHubConfig()" placeholder="ghp_xxxxxxxxxxxx" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
                         </div>
                     </div>
+                    <input type="hidden" id="gh-master-path" value="students_master.json">
 
                     <!-- Admin PIN Security Update Bar -->
                     <div class="mt-4 pt-4 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -305,21 +306,27 @@
                     <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                             <div>
-                                <h3 class="text-base font-extrabold text-slate-900">Master Student Excel / CSV Database</h3>
-                                <p class="text-xs text-slate-500">Upload Mother Copy (.xlsx / .csv) &amp; filter by Event Name or Category.</p>
+                                <h3 class="text-base font-extrabold text-slate-900">Master Students Database (Fetched from GitHub)</h3>
+                                <p class="text-xs text-slate-500">Filter students by Event Name or Category and click <strong>Select</strong> to assign a winner position.</p>
                             </div>
-                            <span id="roster-count-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-900 text-white">0 Students Loaded</span>
+                            <div class="flex items-center gap-2">
+                                <span id="roster-count-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-900 text-white">0 Students Loaded</span>
+                                <button type="button" onclick="toggleOneTimeUploadDrawer()" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition flex items-center gap-1">
+                                    <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+                                    <span>One-Time Excel Upload</span>
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="bg-slate-50 border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-4 mb-4 transition">
+                        <div id="one-time-upload-drawer" class="hidden bg-slate-50 border-2 border-dashed border-emerald-400 rounded-xl p-4 mb-4 transition">
                             <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
                                 <div class="text-xs text-slate-600">
-                                    <p class="font-bold text-slate-800">1. Upload Excel (.xlsx / .xls) or CSV File</p>
-                                    <p class="text-[11px] text-slate-500 mt-0.5">Columns: <code class="bg-white px-1 rounded border">Chest No</code>, <code class="bg-white px-1 rounded border">Event Name</code>, <code class="bg-white px-1 rounded border">Category</code>, <code class="bg-white px-1 rounded border">Name</code>, <code class="bg-white px-1 rounded border">School</code>, <code class="bg-white px-1 rounded border">Circle</code>, <code class="bg-white px-1 rounded border">Photo</code></p>
+                                    <p class="font-bold text-slate-800">One-Time Excel (.xlsx / .xls) or CSV Upload to GitHub (<code class="text-emerald-700">students_master.json</code>)</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Upload once via your GitHub API Token. Afterward, students load automatically from GitHub without re-uploading.</p>
                                 </div>
-                                <label class="shrink-0 cursor-pointer bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2">
-                                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
-                                    <span>Choose Excel / CSV</span>
+                                <label class="shrink-0 cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2">
+                                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                                    <span>Upload Excel to GitHub</span>
                                     <input type="file" id="excel-upload-input" accept=".xlsx,.xls,.csv" onchange="handleSpreadsheetUpload(event)" class="hidden">
                                 </label>
                             </div>
@@ -327,7 +334,9 @@
                                 <button type="button" onclick="downloadSampleCSVTemplate()" class="text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1">
                                     <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Sample CSV Template
                                 </button>
-                                <span class="text-slate-400">Supports multi-sheet Excel workbooks automatically</span>
+                                <button type="button" onclick="downloadMasterStudentsJSON()" class="text-emerald-700 hover:text-emerald-900 font-bold flex items-center gap-1">
+                                    <i data-lucide="file-json" class="w-3.5 h-3.5"></i> Export students_master.json
+                                </button>
                             </div>
                         </div>
 
@@ -492,10 +501,17 @@
                 owner: "",
                 repo: "",
                 path: "winners_db.json",
+                masterPath: "students_master.json",
                 token: "",
-                sha: ""
+                sha: "",
+                masterSha: ""
             }
         };
+
+        function toggleOneTimeUploadDrawer() {
+            const drawer = document.getElementById('one-time-upload-drawer');
+            if (drawer) drawer.classList.toggle('hidden');
+        }
 
         function getFallbackAvatar(name) {
             const label = encodeURIComponent((name || 'Athlete').trim());
@@ -863,6 +879,10 @@
             document.getElementById('input-record').value = '';
             lookupStudentByChest('');
             showToast(`Published ${newWinner.name} (Position #${position}) for ${eventName}!`, 'success');
+
+            if (state.github.owner && state.github.repo && state.github.token) {
+                pushWinnersToGitHub();
+            }
         }
 
         function renderRoster() {
@@ -998,138 +1018,42 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'bolpur_sports_master_template.csv';
+            a.download = 'bolpur_students_template.csv';
             a.click();
             URL.revokeObjectURL(url);
         }
 
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            const colors = type === 'success'
-                ? 'bg-emerald-900 text-white border-emerald-700'
-                : type === 'error'
-                ? 'bg-rose-900 text-white border-rose-700'
-                : 'bg-slate-900 text-white border-slate-700';
-            toast.className = `${colors} border px-4 py-3 rounded-xl shadow-lg text-xs font-bold flex items-center justify-between gap-3 pointer-events-auto transition-all`;
-            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
+        function buildWinnersJSONPayload() {
+            return JSON.stringify({
+                updatedAt: new Date().toISOString(),
+                adminPin: state.adminPin,
+                winners: state.winners
+            }, null, 2);
         }
 
-        function switchTab(tab) {
-            const publicView = document.getElementById('view-public');
-            const adminView = document.getElementById('view-admin');
-            const publicBtn = document.getElementById('nav-public-btn');
-            const adminBtn = document.getElementById('nav-admin-btn');
-
-            if (tab === 'admin') {
-                publicView.classList.add('hidden');
-                adminView.classList.remove('hidden');
-                adminBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 shadow-sm transition flex items-center gap-1.5';
-                publicBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5';
-            } else {
-                adminView.classList.add('hidden');
-                publicView.classList.remove('hidden');
-                publicBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 shadow-sm transition flex items-center gap-1.5';
-                adminBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5';
-                renderWinners();
-            }
-            lucide.createIcons();
+        function buildMasterStudentsJSONPayload() {
+            return JSON.stringify({
+                updatedAt: new Date().toISOString(),
+                athletes: state.athletes
+            }, null, 2);
         }
 
-        function unlockAdmin(e) {
-            e.preventDefault();
-            const pin = document.getElementById('admin-pin-input').value.trim();
-            if (pin === state.adminPin) {
-                state.isAdminUnlocked = true;
-                document.getElementById('admin-lock-screen').classList.add('hidden');
-                document.getElementById('admin-workspace').classList.remove('hidden');
-                populateFilterDropdowns();
-                renderRoster();
-                renderAdminTable();
-                lucide.createIcons();
-                showToast('Admin Console unlocked!', 'success');
-            } else {
-                showToast('Incorrect PIN. Default PIN is 2026.', 'error');
-            }
-        }
-
-        function getAllDatabaseEvents() {
-            const set = new Set();
-            state.athletes.forEach(a => {
-                if (Array.isArray(a.events)) a.events.forEach(ev => ev && set.add(ev.trim()));
-                if (a.event) set.add(a.event.trim());
-            });
-            state.winners.forEach(w => {
-                if (w.event) set.add(w.event.trim());
-            });
-            return Array.from(set).filter(Boolean).sort();
-        }
-
-        function getAllDatabaseCategories() {
-            const set = new Set();
-            state.athletes.forEach(a => {
-                if (Array.isArray(a.categories)) a.categories.forEach(cat => cat && set.add(cat.trim()));
-                if (a.category) set.add(a.category.trim());
-            });
-            state.winners.forEach(w => {
-                if (w.category) set.add(w.category.trim());
-            });
-            return Array.from(set).filter(Boolean).sort();
-        }
-
-        function getAllDatabaseCircles() {
-            const set = new Set();
-            state.athletes.forEach(a => { if (a.circle) set.add(a.circle.trim()); });
-            state.winners.forEach(w => { if (w.circle) set.add(w.circle.trim()); });
-            return Array.from(set).filter(Boolean).sort();
-        }
-
-        function populateFilterDropdowns() {
-            const events = getAllDatabaseEvents();
-            const categories = getAllDatabaseCategories();
-            const circles = getAllDatabaseCircles();
-
-            const fillSelect = (id, items, defaultLabel) => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                const prev = el.value;
-                el.innerHTML = `<option value="ALL">${defaultLabel}</option>` +
-                    items.map(item => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join('');
-                if (items.includes(prev)) el.value = prev;
-            };
-
-            fillSelect('filter-event', events, 'All Sporting Events');
-            fillSelect('filter-category', categories, 'All Categories');
-            fillSelect('filter-circle', circles, 'All Circles');
-
-            fillSelect('admin-roster-event-filter', events, 'Filter: All Events');
-            fillSelect('admin-roster-category-filter', categories, 'Filter: All Categories');
-            fillSelect('admin-roster-circle-filter', circles, 'Filter: All Circles');
-
-            fillSelect('admin-table-event-filter', events, 'All Events');
-            fillSelect('admin-table-category-filter', categories, 'All Categories');
-
-            const eventDatalist = document.getElementById('event-suggestions');
-            if (eventDatalist) {
-                eventDatalist.innerHTML = events.map(ev => `<option value="${escapeHtml(ev)}">`).join('');
-            }
-            const catDatalist = document.getElementById('category-suggestions');
-            if (catDatalist) {
-                catDatalist.innerHTML = categories.map(cat => `<option value="${escapeHtml(cat)}">`).join('');
-            }
+        function downloadMasterStudentsJSON() {
+            const blob = new Blob([buildMasterStudentsJSONPayload()], { type: 'application/json;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = state.github.masterPath || 'students_master.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Exported ${state.github.masterPath || 'students_master.json'}!`, 'success');
         }
 
         function handleSpreadsheetUpload(event) {
             const file = event.target.files?.[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = async function(e) {
                 try {
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, { type: 'array' });
@@ -1149,7 +1073,14 @@
                     saveToBrowserCache();
                     populateFilterDropdowns();
                     renderRoster();
-                    showToast(`Loaded ${parsedAthletes.length} students from ${file.name}!`, 'success');
+
+                    if (state.github.owner && state.github.repo && state.github.token) {
+                        showToast(`Uploading ${parsedAthletes.length} students once to students_master.json on GitHub...`, 'info');
+                        await pushMasterStudentsToGitHub();
+                        document.getElementById('one-time-upload-drawer')?.classList.add('hidden');
+                    } else {
+                        showToast(`Loaded ${parsedAthletes.length} students! Enter your GitHub Owner, Repo & API Token above to save students_master.json once.`, 'error');
+                    }
                 } catch (err) {
                     console.error(err);
                     showToast('Failed to read Excel/CSV file.', 'error');
@@ -1171,6 +1102,7 @@
             state.github.owner = document.getElementById('gh-owner').value.trim();
             state.github.repo = document.getElementById('gh-repo').value.trim();
             state.github.path = document.getElementById('gh-path').value.trim() || 'winners_db.json';
+            state.github.masterPath = document.getElementById('gh-master-path')?.value.trim() || 'students_master.json';
             state.github.token = document.getElementById('gh-token').value.trim();
             localStorage.setItem('bolpur_sports_gh_cfg', JSON.stringify(state.github));
         }
@@ -1179,42 +1111,127 @@
             if (document.getElementById('gh-owner')) document.getElementById('gh-owner').value = state.github.owner || '';
             if (document.getElementById('gh-repo')) document.getElementById('gh-repo').value = state.github.repo || '';
             if (document.getElementById('gh-path')) document.getElementById('gh-path').value = state.github.path || 'winners_db.json';
+            if (document.getElementById('gh-master-path')) document.getElementById('gh-master-path').value = state.github.masterPath || 'students_master.json';
             if (document.getElementById('gh-token')) document.getElementById('gh-token').value = state.github.token || '';
         }
 
+        async function fetchGitHubFileJson(filePath) {
+            const { owner, repo, token } = state.github;
+            const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(filePath)}`;
+            const headers = { 'Accept': 'application/vnd.github.v3+json' };
+            if (token) headers['Authorization'] = `token ${token}`;
+            const res = await fetch(url, { headers });
+            if (!res.ok) return null;
+            const data = await res.json();
+            const decoded = JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g, '')))));
+            return { sha: data.sha, data: decoded };
+        }
+
+        async function putGitHubFileJson(filePath, payloadStr, commitMessage, knownSha) {
+            const { owner, repo, token } = state.github;
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(filePath)}`;
+            let sha = knownSha;
+            if (!sha) {
+                const getRes = await fetch(apiUrl, {
+                    headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
+                });
+                if (getRes.ok) {
+                    const existing = await getRes.json();
+                    sha = existing.sha;
+                }
+            }
+            const putBody = {
+                message: commitMessage,
+                content: btoa(unescape(encodeURIComponent(payloadStr)))
+            };
+            if (sha) putBody.sha = sha;
+
+            const putRes = await fetch(apiUrl, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `token ${token}`,
+                    'Accept': 'application/vnd.github.v3+json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(putBody)
+            });
+            if (!putRes.ok) {
+                const errJson = await putRes.json().catch(() => ({}));
+                throw new Error(errJson.message || `HTTP ${putRes.status}`);
+            }
+            const result = await putRes.json();
+            return result.content?.sha || sha;
+        }
+
         async function fetchFromGitHub(notify = false) {
-            const { owner, repo, path, token } = state.github;
+            const { owner, repo, path, masterPath } = state.github;
             if (!owner || !repo) {
                 if (notify) showToast('Enter GitHub Owner and Repository Name first.', 'error');
                 return;
             }
             try {
-                const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(path || 'winners_db.json')}`;
-                const headers = { 'Accept': 'application/vnd.github.v3+json' };
-                if (token) headers['Authorization'] = `token ${token}`;
-                const res = await fetch(url, { headers });
-                if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
-                const data = await res.json();
-                state.github.sha = data.sha;
-                const decoded = JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g, '')))));
-                if (decoded.adminPin && String(decoded.adminPin).trim().length >= 4) {
-                    state.adminPin = String(decoded.adminPin).trim();
-                    localStorage.setItem('bolpur_sports_admin_pin', state.adminPin);
+                const [masterRes, winnersRes] = await Promise.all([
+                    fetchGitHubFileJson(masterPath || 'students_master.json'),
+                    fetchGitHubFileJson(path || 'winners_db.json')
+                ]);
+
+                if (masterRes && masterRes.data) {
+                    state.github.masterSha = masterRes.sha;
+                    if (Array.isArray(masterRes.data.athletes) && masterRes.data.athletes.length > 0) {
+                        state.athletes = masterRes.data.athletes;
+                    }
                 }
-                if (Array.isArray(decoded.athletes)) state.athletes = decoded.athletes;
-                if (Array.isArray(decoded.winners)) state.winners = decoded.winners;
+
+                if (winnersRes && winnersRes.data) {
+                    state.github.sha = winnersRes.sha;
+                    if (winnersRes.data.adminPin && String(winnersRes.data.adminPin).trim().length >= 4) {
+                        state.adminPin = String(winnersRes.data.adminPin).trim();
+                        localStorage.setItem('bolpur_sports_admin_pin', state.adminPin);
+                    }
+                    if (Array.isArray(winnersRes.data.athletes) && !masterRes && winnersRes.data.athletes.length > 0) {
+                        state.athletes = winnersRes.data.athletes;
+                    }
+                    if (Array.isArray(winnersRes.data.winners)) {
+                        state.winners = winnersRes.data.winners;
+                    }
+                }
+
+                if (!masterRes && !winnersRes) {
+                    throw new Error('No database JSON files found in repository yet.');
+                }
+
                 saveToBrowserCache();
                 populateFilterDropdowns();
                 renderWinners();
                 renderRoster();
                 renderAdminTable();
-                if (notify) showToast('Synced database from GitHub!', 'success');
+                if (notify) showToast(`Fetched ${state.athletes.length} students & ${state.winners.length} winners from GitHub!`, 'success');
             } catch (err) {
                 if (notify) showToast(`GitHub Pull failed: ${err.message}`, 'error');
             }
         }
 
-        async function pushToGitHub() {
+        async function pushMasterStudentsToGitHub() {
+            saveGitHubConfig();
+            const { owner, repo, masterPath, token } = state.github;
+            if (!owner || !repo || !token) {
+                showToast('Please fill GitHub Owner, Repo Name, and API Token.', 'error');
+                return;
+            }
+            try {
+                state.github.masterSha = await putGitHubFileJson(
+                    masterPath || 'students_master.json',
+                    buildMasterStudentsJSONPayload(),
+                    `Upload master students database (${state.athletes.length} athletes)`,
+                    state.github.masterSha
+                );
+                showToast(`Master database (${state.athletes.length} students) saved permanently to GitHub!`, 'success');
+            } catch (err) {
+                showToast(`Master upload failed: ${err.message}`, 'error');
+            }
+        }
+
+        async function pushWinnersToGitHub() {
             saveGitHubConfig();
             const { owner, repo, path, token } = state.github;
             if (!owner || !repo || !token) {
@@ -1222,54 +1239,76 @@
                 return;
             }
             try {
-                const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(path || 'winners_db.json')}`;
-                const getRes = await fetch(apiUrl, {
-                    headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }
-                });
-                let sha = state.github.sha;
-                if (getRes.ok) {
-                    const existing = await getRes.json();
-                    sha = existing.sha;
-                }
-
-                const payloadStr = JSON.stringify({
-                    updatedAt: new Date().toISOString(),
-                    adminPin: state.adminPin,
-                    athletes: state.athletes,
-                    winners: state.winners
-                }, null, 2);
-                const base64Content = btoa(unescape(encodeURIComponent(payloadStr)));
-
-                const putBody = {
-                    message: `Update sports winners & roster (${new Date().toLocaleString()})`,
-                    content: base64Content
-                };
-                if (sha) putBody.sha = sha;
-
-                const putRes = await fetch(apiUrl, {
-                    method: 'PUT',
-                    headers: {
-                        'Authorization': `token ${token}`,
-                        'Accept': 'application/vnd.github.v3+json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(putBody)
-                });
-
-                if (!putRes.ok) {
-                    const errJson = await putRes.json().catch(() => ({}));
-                    throw new Error(errJson.message || `HTTP ${putRes.status}`);
-                }
-
-                const result = await putRes.json();
-                state.github.sha = result.content?.sha || sha;
-                showToast('Successfully deployed & saved database to GitHub!', 'success');
+                state.github.sha = await putGitHubFileJson(
+                    path || 'winners_db.json',
+                    buildWinnersJSONPayload(),
+                    `Update winners results (${new Date().toLocaleString()})`,
+                    state.github.sha
+                );
+                showToast('Published winners synced to winners_db.json on GitHub!', 'success');
             } catch (err) {
-                showToast(`GitHub Deploy failed: ${err.message}`, 'error');
+                showToast(`GitHub Winners Sync failed: ${err.message}`, 'error');
             }
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
+        async function pushToGitHub() {
+            await pushWinnersToGitHub();
+        }
+
+        async function autoLoadLiveDatabase() {
+            const params = new URLSearchParams(window.location.search);
+            const urlOwner = params.get('owner');
+            const urlRepo = params.get('repo');
+            const urlPath = params.get('path');
+            if (urlOwner && urlRepo) {
+                state.github.owner = urlOwner;
+                state.github.repo = urlRepo;
+                if (urlPath) state.github.path = urlPath;
+                loadGitHubConfigInputs();
+            } else if (!state.github.owner && window.location.hostname.endsWith('.github.io')) {
+                state.github.owner = window.location.hostname.split('.')[0];
+                const pathParts = window.location.pathname.split('/').filter(Boolean);
+                if (pathParts.length > 0) state.github.repo = pathParts[0];
+                loadGitHubConfigInputs();
+            }
+
+            if (state.github.owner && state.github.repo) {
+                await fetchFromGitHub(false);
+                return;
+            }
+
+            try {
+                const [masterRes, winnersRes] = await Promise.all([
+                    fetch(`./${state.github.masterPath || 'students_master.json'}?t=${Date.now()}`),
+                    fetch(`./${state.github.path || 'winners_db.json'}?t=${Date.now()}`)
+                ]);
+                if (masterRes.ok) {
+                    const masterJson = await masterRes.json();
+                    if (Array.isArray(masterJson.athletes) && masterJson.athletes.length > 0) {
+                        state.athletes = masterJson.athletes;
+                    }
+                }
+                if (winnersRes.ok) {
+                    const winnersJson = await winnersRes.json();
+                    if (winnersJson.adminPin && String(winnersJson.adminPin).trim().length >= 4) {
+                        state.adminPin = String(winnersJson.adminPin).trim();
+                        localStorage.setItem('bolpur_sports_admin_pin', state.adminPin);
+                    }
+                    if (Array.isArray(winnersJson.winners)) {
+                        state.winners = winnersJson.winners;
+                    }
+                }
+                saveToBrowserCache();
+                populateFilterDropdowns();
+                renderWinners();
+                renderRoster();
+                renderAdminTable();
+            } catch (_) {
+                // Local fallback when opened offline
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
             loadFromBrowserCache();
             loadGitHubConfigInputs();
             populateFilterDropdowns();
@@ -1277,6 +1316,7 @@
             renderRoster();
             renderAdminTable();
             if (window.lucide) lucide.createIcons();
+            await autoLoadLiveDatabase();
         });
     </script>
 </body>
