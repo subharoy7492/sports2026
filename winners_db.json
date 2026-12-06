@@ -1,7 +1,19 @@
 {
-  "updatedAt": "2026-12-06T16:03:46.956Z",
+  "updatedAt": "2026-12-06T16:36:58.330Z",
   "adminPin": "2026",
   "winners": [
+    {
+      "id": "w-1796575018320",
+      "chestNo": "1085",
+      "name": "sghosh",
+      "school": "nanoor",
+      "circle": "nsouth",
+      "photo": "",
+      "event": "high jump",
+      "category": "girl",
+      "position": 2,
+      "record": ""
+    },
     {
       "id": "w-1796573026947",
       "chestNo": "1004",
