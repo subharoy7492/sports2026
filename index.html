@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>42nd Sports Winners &amp; Admin Portal</title>
+    <title>Bolpur Subdivision Sports Winners &amp; Admin Portal</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -71,7 +71,7 @@
                 </button>
                 <button id="nav-admin-btn" onclick="switchTab('admin')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5">
                     <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    <span>Admin Portal</span>
+                    <span>Admin</span>
                 </button>
             </nav>
         </div>
@@ -134,6 +134,9 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Circle Prize Summary Banner (Shown when a specific Circle is filtered) -->
+            <div id="circle-prize-summary" class="hidden bg-white rounded-3xl border border-amber-200/80 shadow-md p-5 sm:p-6"></div>
 
             <!-- Winners Grid -->
             <div id="winners-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
@@ -253,9 +256,19 @@
                                 <p class="text-xs text-slate-400 font-semibold text-center py-2">Enter a Chest Card No above or click a student from the roster to verify Photo, Name, School &amp; Circle.</p>
                             </div>
 
+                            <!-- Candidate Registered Events Selector (shown when candidate has multiple events) -->
+                            <div id="candidate-events-box" class="hidden rounded-2xl border border-indigo-200 bg-indigo-50/70 p-3.5 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-900">Registered Events for this Chest No</label>
+                                    <span id="candidate-events-count" class="text-[10px] font-extrabold bg-indigo-600 text-white px-2 py-0.5 rounded-full"></span>
+                                </div>
+                                <div id="candidate-events-pills" class="flex flex-wrap gap-1.5"></div>
+                            </div>
+
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-extrabold text-slate-700 mb-1">Event Name <span class="text-rose-500">*</span></label>
+                                    <select id="input-event-select" onchange="handleCandidateEventSelect(this.value)" class="hidden w-full bg-indigo-50/60 border border-indigo-300 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 mb-1.5"></select>
                                     <input type="text" id="input-event" list="event-suggestions" placeholder="e.g. 100m Sprint" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
                                     <datalist id="event-suggestions"></datalist>
                                 </div>
@@ -402,6 +415,15 @@
                 photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
             },
             {
+                chestNo: "101",
+                name: "Arjun Mondal",
+                school: "Bolpur High School",
+                circle: "Bolpur Urban",
+                event: "Long Jump",
+                category: "Boys Under 14",
+                photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
+            },
+            {
                 chestNo: "102",
                 name: "Subham Ghosh",
                 school: "Illambazar High School",
@@ -484,6 +506,7 @@
             athletes: [...DEFAULT_ATHLETES],
             winners: [...DEFAULT_WINNERS],
             matchedAthlete: null,
+            matchedEntries: [],
             github: {
                 owner: "",
                 repo: "",
@@ -619,11 +642,20 @@
             showToast('Admin PIN updated! Click "Deploy & Save to GitHub" to persist globally.', 'success');
         }
 
+        function splitMultiValues(val) {
+            if (!val) return [];
+            if (Array.isArray(val)) return val.map(v => String(v).trim()).filter(Boolean);
+            return String(val)
+                .split(/[,;/|]+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+        }
+
         function getAllDatabaseEvents() {
             const set = new Set();
             state.athletes.forEach(a => {
                 if (Array.isArray(a.events)) a.events.forEach(ev => ev && set.add(ev.trim()));
-                if (a.event) set.add(a.event.trim());
+                splitMultiValues(a.event).forEach(ev => set.add(ev));
             });
             state.winners.forEach(w => {
                 if (w.event) set.add(w.event.trim());
@@ -635,7 +667,7 @@
             const set = new Set();
             state.athletes.forEach(a => {
                 if (Array.isArray(a.categories)) a.categories.forEach(cat => cat && set.add(cat.trim()));
-                if (a.category) set.add(a.category.trim());
+                splitMultiValues(a.category).forEach(cat => set.add(cat));
             });
             state.winners.forEach(w => {
                 if (w.category) set.add(w.category.trim());
@@ -694,6 +726,61 @@
             renderWinners();
         }
 
+        function renderCirclePrizeSummary(circleFilter) {
+            const summaryBox = document.getElementById('circle-prize-summary');
+            if (!summaryBox) return;
+
+            if (!circleFilter || circleFilter === 'ALL') {
+                summaryBox.classList.add('hidden');
+                summaryBox.innerHTML = '';
+                return;
+            }
+
+            const circleWinners = state.winners.filter(
+                w => String(w.circle || '').trim().toLowerCase() === circleFilter.trim().toLowerCase()
+            );
+            const goldCount = circleWinners.filter(w => Number(w.position) === 1).length;
+            const silverCount = circleWinners.filter(w => Number(w.position) === 2).length;
+            const bronzeCount = circleWinners.filter(w => Number(w.position) === 3).length;
+            const totalPrizes = circleWinners.length;
+
+            summaryBox.classList.remove('hidden');
+            summaryBox.innerHTML = `
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl gold-gradient flex items-center justify-center text-slate-950 font-black shadow-sm shrink-0">
+                            <i data-lucide="award" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">Circle Prize Tally</span>
+                            <h3 class="text-xl sm:text-2xl font-black text-slate-900">${escapeHtml(circleFilter)} Circle</h3>
+                            <p class="text-xs text-slate-500">Total medals &amp; prizes won across all published events</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                        <div class="bg-slate-900 text-white rounded-2xl px-4 py-3 text-center shadow-sm">
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Total Prizes</div>
+                            <div class="text-2xl font-black mt-0.5">${totalPrizes}</div>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 text-center">
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">1st • Gold</div>
+                            <div class="text-2xl font-black text-amber-900 mt-0.5">${goldCount}</div>
+                        </div>
+                        <div class="bg-slate-100 border border-slate-200 rounded-2xl px-4 py-3 text-center">
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">2nd • Silver</div>
+                            <div class="text-2xl font-black text-slate-800 mt-0.5">${silverCount}</div>
+                        </div>
+                        <div class="bg-orange-50 border border-orange-200 rounded-2xl px-4 py-3 text-center">
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-orange-800">3rd • Bronze</div>
+                            <div class="text-2xl font-black text-orange-900 mt-0.5">${bronzeCount}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            if (window.lucide) lucide.createIcons();
+        }
+
         function renderWinners() {
             const grid = document.getElementById('winners-grid');
             const emptyState = document.getElementById('empty-state');
@@ -704,6 +791,8 @@
             const circleFilter = document.getElementById('filter-circle')?.value || 'ALL';
             const posFilter = document.getElementById('filter-position')?.value || 'ALL';
             const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+
+            renderCirclePrizeSummary(circleFilter);
 
             const statGold = document.getElementById('stat-gold');
             const statSilver = document.getElementById('stat-silver');
@@ -768,37 +857,145 @@
             }).join('');
         }
 
-        function lookupStudentByChest(rawChest) {
+        function getCandidateRegisteredEntries(chest) {
+            const matches = state.athletes.filter(
+                a => String(a.chestNo).trim().toLowerCase() === chest
+            );
+            const entries = [];
+            const seen = new Set();
+
+            matches.forEach(a => {
+                const evList = Array.isArray(a.events) && a.events.length > 0
+                    ? a.events
+                    : splitMultiValues(a.event);
+                const catList = Array.isArray(a.categories) && a.categories.length > 0
+                    ? a.categories
+                    : splitMultiValues(a.category);
+
+                if (evList.length === 0) {
+                    const key = `|${a.category || ''}`;
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        entries.push({ event: '', category: a.category || '' });
+                    }
+                } else {
+                    evList.forEach((ev, idx) => {
+                        const cat = catList[idx] || catList[0] || a.category || '';
+                        const key = `${ev.toLowerCase()}|${cat.toLowerCase()}`;
+                        if (!seen.has(key)) {
+                            seen.add(key);
+                            entries.push({ event: ev, category: cat });
+                        }
+                    });
+                }
+            });
+
+            return { matches, entries };
+        }
+
+        function selectCandidateEventIndex(idx) {
+            const entry = state.matchedEntries[Number(idx)];
+            if (!entry) return;
+            const eventInput = document.getElementById('input-event');
+            const catInput = document.getElementById('input-category');
+            const eventSelect = document.getElementById('input-event-select');
+            if (eventInput && entry.event) eventInput.value = entry.event;
+            if (catInput && entry.category) catInput.value = entry.category;
+            if (eventSelect) eventSelect.value = String(idx);
+
+            const pills = document.querySelectorAll('[data-candidate-event-idx]');
+            pills.forEach(btn => {
+                const isSelected = btn.getAttribute('data-candidate-event-idx') === String(idx);
+                btn.className = isSelected
+                    ? 'px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-indigo-600 text-white shadow-sm transition cursor-pointer'
+                    : 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white text-indigo-800 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer';
+            });
+        }
+
+        function handleCandidateEventSelect(val) {
+            selectCandidateEventIndex(val);
+        }
+
+        function lookupStudentByChest(rawChest, preferredEvent = '', preferredCategory = '') {
             const chest = String(rawChest || '').trim().toLowerCase();
             const box = document.getElementById('matched-student-box');
             const submitBtn = document.getElementById('btn-publish-winner');
+            const candidateEventsBox = document.getElementById('candidate-events-box');
+            const candidateEventsPills = document.getElementById('candidate-events-pills');
+            const candidateEventsCount = document.getElementById('candidate-events-count');
+            const eventSelect = document.getElementById('input-event-select');
             if (!box || !submitBtn) return;
 
             if (!chest) {
                 state.matchedAthlete = null;
+                state.matchedEntries = [];
                 submitBtn.disabled = true;
+                candidateEventsBox?.classList.add('hidden');
+                eventSelect?.classList.add('hidden');
                 box.innerHTML = `<p class="text-xs text-slate-400 font-semibold text-center py-2">Enter a Chest Card No above or click a student from the roster to verify Photo, Name, School &amp; Circle.</p>`;
                 return;
             }
 
-            const athlete = state.athletes.find(a => String(a.chestNo).trim().toLowerCase() === chest);
-            if (!athlete) {
+            const { matches, entries } = getCandidateRegisteredEntries(chest);
+            if (matches.length === 0) {
                 state.matchedAthlete = null;
+                state.matchedEntries = [];
                 submitBtn.disabled = true;
+                candidateEventsBox?.classList.add('hidden');
+                eventSelect?.classList.add('hidden');
                 box.innerHTML = `<p class="text-xs text-rose-600 font-bold text-center py-2">No student found with Chest Card No "${escapeHtml(rawChest)}" in the loaded database.</p>`;
                 return;
             }
 
+            const athlete = matches[0];
             state.matchedAthlete = athlete;
+            state.matchedEntries = entries;
             submitBtn.disabled = false;
 
-            const eventInput = document.getElementById('input-event');
-            const catInput = document.getElementById('input-category');
-            if (eventInput && athlete.event) eventInput.value = athlete.event;
-            if (catInput && athlete.category) catInput.value = athlete.category;
+            const validEntries = entries.filter(e => e.event);
+            if (validEntries.length > 1 && candidateEventsBox && candidateEventsPills && eventSelect) {
+                candidateEventsBox.classList.remove('hidden');
+                if (candidateEventsCount) {
+                    candidateEventsCount.textContent = `${validEntries.length} Events Found`;
+                }
+                eventSelect.classList.remove('hidden');
+                eventSelect.innerHTML = validEntries.map((ent, idx) =>
+                    `<option value="${idx}">${escapeHtml(ent.event)}${ent.category ? ` (${escapeHtml(ent.category)})` : ''}</option>`
+                ).join('');
+
+                candidateEventsPills.innerHTML = validEntries.map((ent, idx) => `
+                    <button type="button" data-candidate-event-idx="${idx}" onclick="selectCandidateEventIndex(${idx})" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white text-indigo-800 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer">
+                        ${escapeHtml(ent.event)}${ent.category ? ` • ${escapeHtml(ent.category)}` : ''}
+                    </button>
+                `).join('');
+
+                state.matchedEntries = validEntries;
+                let defaultIdx = 0;
+                if (preferredEvent) {
+                    const foundIdx = validEntries.findIndex(
+                        ent => ent.event.toLowerCase() === preferredEvent.toLowerCase() &&
+                            (!preferredCategory || ent.category.toLowerCase() === preferredCategory.toLowerCase())
+                    );
+                    if (foundIdx >= 0) defaultIdx = foundIdx;
+                }
+                selectCandidateEventIndex(defaultIdx);
+            } else {
+                candidateEventsBox?.classList.add('hidden');
+                eventSelect?.classList.add('hidden');
+                const eventInput = document.getElementById('input-event');
+                const catInput = document.getElementById('input-category');
+                const singleEntry = validEntries[0] || entries[0] || { event: athlete.event, category: athlete.category };
+                if (eventInput && (preferredEvent || singleEntry.event)) {
+                    eventInput.value = preferredEvent || singleEntry.event;
+                }
+                if (catInput && (preferredCategory || singleEntry.category)) {
+                    catInput.value = preferredCategory || singleEntry.category;
+                }
+            }
 
             const fallback = getFallbackAvatar(athlete.name);
             const photoUrl = athlete.photo && athlete.photo.trim() ? athlete.photo.trim() : fallback;
+            const eventsSummary = validEntries.map(e => e.event).join(', ');
 
             box.innerHTML = `
                 <div class="flex items-center gap-3.5">
@@ -810,17 +1007,17 @@
                         </div>
                         <h4 class="text-sm font-black text-slate-900 truncate mt-1">${escapeHtml(athlete.name)}</h4>
                         <p class="text-xs font-semibold text-slate-600 truncate">${escapeHtml(athlete.school)}</p>
-                        <p class="text-[11px] font-bold text-indigo-700 mt-0.5">Circle: ${escapeHtml(athlete.circle)} ${athlete.event ? `• Event: ${escapeHtml(athlete.event)}` : ''}</p>
+                        <p class="text-[11px] font-bold text-indigo-700 mt-0.5">Circle: ${escapeHtml(athlete.circle)} ${eventsSummary ? `• Events: ${escapeHtml(eventsSummary)}` : ''}</p>
                     </div>
                 </div>
             `;
         }
 
-        function selectRosterAthlete(chestNo) {
+        function selectRosterAthlete(chestNo, eventName = '', categoryName = '') {
             const chestInput = document.getElementById('input-chest');
             if (chestInput) {
                 chestInput.value = chestNo;
-                lookupStudentByChest(chestNo);
+                lookupStudentByChest(chestNo, eventName, categoryName);
                 chestInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
         }
@@ -886,8 +1083,10 @@
             const search = (document.getElementById('admin-roster-search')?.value || '').trim().toLowerCase();
 
             const filtered = state.athletes.filter(a => {
-                if (evFilter !== 'ALL' && a.event !== evFilter) return false;
-                if (catFilter !== 'ALL' && a.category !== catFilter) return false;
+                const athleteEvents = splitMultiValues(a.event);
+                const athleteCategories = splitMultiValues(a.category);
+                if (evFilter !== 'ALL' && a.event !== evFilter && !athleteEvents.includes(evFilter)) return false;
+                if (catFilter !== 'ALL' && a.category !== catFilter && !athleteCategories.includes(catFilter)) return false;
                 if (cirFilter !== 'ALL' && a.circle !== cirFilter) return false;
                 if (search) {
                     const blob = `${a.chestNo} ${a.name} ${a.school} ${a.circle} ${a.event} ${a.category}`.toLowerCase();
@@ -907,7 +1106,7 @@
                 const fallback = getFallbackAvatar(a.name);
                 const photoUrl = a.photo && a.photo.trim() ? a.photo.trim() : fallback;
                 return `
-                    <div onclick="selectRosterAthlete('${escapeHtml(a.chestNo)}')" class="cursor-pointer group flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition">
+                    <div onclick="selectRosterAthlete('${escapeHtml(a.chestNo)}', '${escapeHtml(a.event || '')}', '${escapeHtml(a.category || '')}')" class="cursor-pointer group flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition">
                         <div class="flex items-center gap-3 min-w-0">
                             <img src="${escapeHtml(photoUrl)}" onerror="this.onerror=null;this.src='${fallback}'" alt="${escapeHtml(a.name)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100">
                             <div class="min-w-0">
@@ -1002,6 +1201,7 @@
             const csv = [
                 'Chest No,Event Name,Category,Name,School,Circle,Photo',
                 '101,100m Sprint,Boys Under 14,Arjun Mondal,Bolpur High School,Bolpur Urban,https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+                '101,Long Jump,Boys Under 14,Arjun Mondal,Bolpur High School,Bolpur Urban,https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
                 '205,Long Jump,Girls Under 17,Ananya Sen,Santiniketan Siksha Satra,Bolpur Rural,https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80'
             ].join('\n');
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1396,4 +1596,4 @@
         });
     </script>
 </body>
-</html>
+    </html>
