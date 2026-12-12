@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T16:36:46.045Z",
+  "updatedAt": "2026-12-12T15:55:28.603Z",
   "athletes": [
     {
       "chestNo": "1001",
@@ -17,7 +17,7 @@
       "circle": "nsouth",
       "event": "200mtr Run",
       "category": "Girl",
-      "photo": "https://banglaharaf.com/wp-content/uploads/2026/03/sisir.jpg"
+      "photo": ""
     },
     {
       "chestNo": "1004",
@@ -26,7 +26,7 @@
       "circle": "labpur",
       "event": "Long Jump",
       "category": "Boy",
-      "photo": "https://github.com/subharoy7492/sports2026/blob/0a96a09a332e37c64ca13753b78466d556139230/pic/101.jpg"
+      "photo": ""
     },
     {
       "chestNo": "1085",
@@ -35,7 +35,16 @@
       "circle": "nsouth",
       "event": "high jump",
       "category": "girl",
-      "photo": "https://subharoy7492.github.io/sports2026/pic/101.jpg"
+      "photo": ""
+    },
+    {
+      "chestNo": "1004",
+      "name": "Kchunary",
+      "school": "labpur",
+      "circle": "labpur",
+      "event": "YOGA",
+      "category": "Boy",
+      "photo": ""
     }
   ]
 }
