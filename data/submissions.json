@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-13T07:30:20.096Z",
-  "syncNonce": "1797147017472_fbmzgi",
-  "submittedBy": "birbhum — bolpur",
+  "updatedAt": "2026-12-13T07:31:46.843Z",
+  "syncNonce": "1797147104944_5br53h",
+  "submittedBy": "Birbhum — Nanoor",
   "coordinators": {
     "birbhum__nanoor": {
       "key": "birbhum__nanoor",
@@ -86,6 +86,25 @@
       "entryTimestamp": 1797143966364
     },
     {
+      "id": "p-1797147013260-u318",
+      "coordinatorKey": "birbhum__bolpur",
+      "districtName": "birbhum",
+      "circleName": "bolpur",
+      "phone": "1234567890",
+      "chestNo": "101",
+      "studentName": "ksie",
+      "schoolName": "ksnfggn",
+      "studentId": "njsdgng",
+      "dob": "2026-12-03",
+      "event": "100m Sprint, Long Jump",
+      "events": [
+        "100m Sprint",
+        "Long Jump"
+      ],
+      "category": "Group C Boys",
+      "entryTimestamp": 1797147013260
+    },
+    {
       "id": "p-1797136715114-5miq",
       "coordinatorKey": "birbhum__nanoor",
       "coordinatorName": "Sroy",
@@ -123,25 +142,6 @@
       ],
       "category": "Group C Boys",
       "entryTimestamp": 1797146733615
-    },
-    {
-      "id": "p-1797147013260-u318",
-      "coordinatorKey": "birbhum__bolpur",
-      "districtName": "birbhum",
-      "circleName": "bolpur",
-      "phone": "1234567890",
-      "chestNo": "101",
-      "studentName": "ksie",
-      "schoolName": "ksnfggn",
-      "studentId": "njsdgng",
-      "dob": "2026-12-03",
-      "event": "100m Sprint, Long Jump",
-      "events": [
-        "100m Sprint",
-        "Long Jump"
-      ],
-      "category": "Group C Boys",
-      "entryTimestamp": 1797147013260
     }
   ],
   "events": [
@@ -180,7 +180,20 @@
       "Group C"
     ]
   },
-  "winners": [],
+  "winners": [
+    {
+      "id": "w-1797147097355",
+      "chestNo": "101",
+      "name": "Ghh",
+      "school": "Vhhh",
+      "circle": "Nanoor",
+      "event": "High Jump",
+      "category": "Group A Boys",
+      "position": 1,
+      "record": "",
+      "photo": "https://placehold.co/300x300/1e293b/f8fafc?text=Ghh"
+    }
+  ],
   "paperConfig": {
     "title": "42ND ANNUAL ANCHAL SPORTS 2026",
     "sub1": "BIRBHUM DISTRICT",
