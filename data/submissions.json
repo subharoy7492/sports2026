@@ -1,10 +1,26 @@
 {
   "tournamentTitle": "42ND ANNUAL ANCHAL SPORTS 2026",
-  "updatedAt": "2026-12-13T04:34:02.366Z",
+  "updatedAt": "2026-12-13T04:38:40.401Z",
   "lastSubmittedBy": {
-    "role": "Admin"
+    "coordinatorName": "Sroy",
+    "district": "Birbhum",
+    "circle": "Nanoor",
+    "phone": "1234567890"
   },
-  "coordinators": {},
+  "coordinators": {
+    "birbhum__nanoor": {
+      "key": "birbhum__nanoor",
+      "coordinatorName": "Sroy",
+      "district": "Birbhum",
+      "circle": "Nanoor",
+      "phone": "1234567890",
+      "code": "1234",
+      "adminLocked": false,
+      "finalSubmitted": true,
+      "githubSyncedAt": "",
+      "submittedAt": "2026-12-13T04:38:39.721Z"
+    }
+  },
   "events": [
     "100m Sprint",
     "200m Run",
@@ -16,6 +32,27 @@
     "Gymnastics"
   ],
   "eventGroups": {},
-  "participants": [],
+  "participants": [
+    {
+      "id": "p-1797136715114-5miq",
+      "coordinatorKey": "birbhum__nanoor",
+      "coordinatorName": "Sroy",
+      "districtName": "Birbhum",
+      "circleName": "Nanoor",
+      "phone": "1234567890",
+      "chestNo": "101",
+      "studentName": "Ghh",
+      "schoolName": "Vhhh",
+      "studentId": "Ghh",
+      "dob": "2026-12-03",
+      "event": "High Jump, Shot Put",
+      "events": [
+        "High Jump",
+        "Shot Put"
+      ],
+      "category": "Group A Boys",
+      "entryTimestamp": 1797136715115
+    }
+  ],
   "winners": []
 }
