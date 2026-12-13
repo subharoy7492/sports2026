@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-13T07:47:59.132Z",
-  "syncNonce": "1797148076691_r7awf1",
+  "updatedAt": "2026-12-13T07:54:05.299Z",
+  "syncNonce": "1797148443141_sddc9u",
   "submittedBy": "birbhum — bolpur",
   "coordinators": {
     "birbhum__nanoor": {
@@ -26,7 +26,7 @@
       "finalSubmitted": true,
       "submittedAt": "2026-12-13T07:30:17.466Z",
       "submissionNonce": "1797147017466_41dlz",
-      "githubSyncedAt": "12/13/2026, 1:17:03 PM"
+      "githubSyncedAt": "12/13/2026, 1:18:01 PM"
     },
     "birbhum__ilambazar": {
       "key": "birbhum__ilambazar",
@@ -270,6 +270,18 @@
     ]
   },
   "winners": [
+    {
+      "id": "w-1797148436422",
+      "chestNo": "104",
+      "name": "egth",
+      "school": "egtt",
+      "circle": "ilambazar",
+      "event": "Long Jump",
+      "category": "Group C Girls",
+      "position": 3,
+      "record": "",
+      "photo": "https://placehold.co/300x300/1e293b/f8fafc?text=egth"
+    },
     {
       "id": "w-1797148070668",
       "chestNo": "104",
