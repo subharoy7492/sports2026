@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-13T07:46:58.769Z",
-  "syncNonce": "1797148016359_wxs3h8",
+  "updatedAt": "2026-12-13T07:47:59.132Z",
+  "syncNonce": "1797148076691_r7awf1",
   "submittedBy": "birbhum — bolpur",
   "coordinators": {
     "birbhum__nanoor": {
@@ -26,7 +26,7 @@
       "finalSubmitted": true,
       "submittedAt": "2026-12-13T07:30:17.466Z",
       "submissionNonce": "1797147017466_41dlz",
-      "githubSyncedAt": ""
+      "githubSyncedAt": "12/13/2026, 1:17:03 PM"
     },
     "birbhum__ilambazar": {
       "key": "birbhum__ilambazar",
@@ -270,6 +270,18 @@
     ]
   },
   "winners": [
+    {
+      "id": "w-1797148070668",
+      "chestNo": "104",
+      "name": "egth",
+      "school": "egtt",
+      "circle": "ilambazar",
+      "event": "200m Run",
+      "category": "Group C Girls",
+      "position": 1,
+      "record": "",
+      "photo": "https://placehold.co/300x300/1e293b/f8fafc?text=egth"
+    },
     {
       "id": "w-1797148011215",
       "chestNo": "102",
