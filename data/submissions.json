@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-13T07:25:42.223Z",
-  "syncNonce": "1797146740372_9294cy",
-  "submittedBy": "Birbhum — Nanoor",
+  "updatedAt": "2026-12-13T07:30:20.096Z",
+  "syncNonce": "1797147017472_fbmzgi",
+  "submittedBy": "birbhum — bolpur",
   "coordinators": {
     "birbhum__nanoor": {
       "key": "birbhum__nanoor",
@@ -15,6 +15,18 @@
       "githubSyncedAt": "",
       "submittedAt": "2026-12-13T07:25:40.365Z",
       "submissionNonce": "1797146740365_f1gnl"
+    },
+    "birbhum__bolpur": {
+      "key": "birbhum__bolpur",
+      "district": "birbhum",
+      "circle": "bolpur",
+      "phone": "1234567890",
+      "code": "1230",
+      "adminLocked": false,
+      "finalSubmitted": true,
+      "submittedAt": "2026-12-13T07:30:17.466Z",
+      "submissionNonce": "1797147017466_41dlz",
+      "githubSyncedAt": ""
     }
   },
   "participants": [
@@ -111,6 +123,25 @@
       ],
       "category": "Group C Boys",
       "entryTimestamp": 1797146733615
+    },
+    {
+      "id": "p-1797147013260-u318",
+      "coordinatorKey": "birbhum__bolpur",
+      "districtName": "birbhum",
+      "circleName": "bolpur",
+      "phone": "1234567890",
+      "chestNo": "101",
+      "studentName": "ksie",
+      "schoolName": "ksnfggn",
+      "studentId": "njsdgng",
+      "dob": "2026-12-03",
+      "event": "100m Sprint, Long Jump",
+      "events": [
+        "100m Sprint",
+        "Long Jump"
+      ],
+      "category": "Group C Boys",
+      "entryTimestamp": 1797147013260
     }
   ],
   "events": [
