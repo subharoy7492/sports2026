@@ -1,0 +1,21 @@
+{
+  "tournamentTitle": "42ND ANNUAL ANCHAL SPORTS 2026",
+  "updatedAt": "2026-12-13T04:34:02.366Z",
+  "lastSubmittedBy": {
+    "role": "Admin"
+  },
+  "coordinators": {},
+  "events": [
+    "100m Sprint",
+    "200m Run",
+    "Long Jump",
+    "High Jump",
+    "Shot Put",
+    "Relay",
+    "Yoga",
+    "Gymnastics"
+  ],
+  "eventGroups": {},
+  "participants": [],
+  "winners": []
+}
