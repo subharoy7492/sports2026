@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T03:30:26.203Z",
+  "updatedAt": "2026-12-13T03:30:34.181Z",
   "adminPin": "2026",
   "nextChestNo": 107,
   "paperConfig": {
@@ -35,7 +35,7 @@
       "circle": "Nanoor",
       "phone": "8521478096",
       "code": "2027",
-      "isFinalSubmitted": false,
+      "isFinalSubmitted": true,
       "isAdminLocked": false
     }
   },
