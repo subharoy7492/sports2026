@@ -1,12 +1,7 @@
 {
-  "tournamentTitle": "42ND ANNUAL ANCHAL SPORTS 2026",
-  "updatedAt": "2026-12-13T04:48:02.317Z",
-  "lastSubmittedBy": {
-    "coordinatorName": "Sroy",
-    "district": "Birbhum",
-    "circle": "Nanoor",
-    "phone": "1234567890"
-  },
+  "updatedAt": "2026-12-13T06:40:08.465Z",
+  "syncNonce": "1797144007471_eru8lz",
+  "submittedBy": "Birbhum — Labpur",
   "coordinators": {
     "birbhum__nanoor": {
       "key": "birbhum__nanoor",
@@ -21,17 +16,6 @@
       "submittedAt": "2026-12-13T04:38:39.721Z"
     }
   },
-  "events": [
-    "100m Sprint",
-    "200m Run",
-    "Long Jump",
-    "High Jump",
-    "Shot Put",
-    "Relay",
-    "Yoga",
-    "Gymnastics"
-  ],
-  "eventGroups": {},
   "participants": [
     {
       "id": "p-1797136715114-5miq",
@@ -52,7 +36,105 @@
       ],
       "category": "Group A Boys",
       "entryTimestamp": 1797136715115
+    },
+    {
+      "id": "p-1797138405334-33m4",
+      "coordinatorName": "",
+      "districtName": "Birbhum",
+      "circleName": "Labpur",
+      "phone": "1234567890",
+      "chestNo": "110",
+      "studentName": "Rg",
+      "schoolName": "Fgh",
+      "studentId": "Vbn",
+      "dob": "2026-12-01",
+      "event": "Relay, Long Jump",
+      "events": [
+        "Relay",
+        "Long Jump"
+      ],
+      "category": "Group C Girls",
+      "entryTimestamp": 1797138405334
+    },
+    {
+      "id": "p-1797143896113-2zeh",
+      "districtName": "Birbhum",
+      "circleName": "Labpur",
+      "phone": "1234567890",
+      "chestNo": "111",
+      "studentName": "Gty",
+      "schoolName": "Kku",
+      "studentId": "Tt",
+      "dob": "2026-12-10",
+      "event": "200m Run, 100m Sprint",
+      "events": [
+        "200m Run",
+        "100m Sprint"
+      ],
+      "category": "Group C Girls",
+      "entryTimestamp": 1797143896113
+    },
+    {
+      "id": "p-1797143966363-ot2o",
+      "districtName": "Birbhum",
+      "circleName": "Labpur",
+      "phone": "1234567890",
+      "chestNo": "112",
+      "studentName": "Gy",
+      "schoolName": "Uu",
+      "studentId": "Gh",
+      "dob": "2026-12-10",
+      "event": "Shot Put, Relay",
+      "events": [
+        "Shot Put",
+        "Relay"
+      ],
+      "category": "Group C Boys",
+      "entryTimestamp": 1797143966364
     }
   ],
-  "winners": []
+  "events": [
+    "100m Sprint",
+    "200m Run",
+    "Long Jump",
+    "High Jump",
+    "Shot Put",
+    "Relay",
+    "Yoga",
+    "Gymnastics"
+  ],
+  "eventGroups": {
+    "100m Sprint": [
+      "Group C"
+    ],
+    "200m Run": [
+      "Group C"
+    ],
+    "Gymnastics": [
+      "Group C"
+    ],
+    "High Jump": [
+      "Group C"
+    ],
+    "Long Jump": [
+      "Group C"
+    ],
+    "Relay": [
+      "Group C"
+    ],
+    "Shot Put": [
+      "Group C"
+    ],
+    "Yoga": [
+      "Group C"
+    ]
+  },
+  "winners": [],
+  "paperConfig": {
+    "title": "42ND ANNUAL ANCHAL SPORTS 2026",
+    "sub1": "BIRBHUM DISTRICT",
+    "sub2": "NANOOR SOUTH CIRCLE",
+    "orientation": "portrait",
+    "chestOrientation": "portrait"
+  }
 }
