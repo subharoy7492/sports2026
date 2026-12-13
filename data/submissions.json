@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-13T07:31:46.843Z",
-  "syncNonce": "1797147104944_5br53h",
-  "submittedBy": "Birbhum — Nanoor",
+  "updatedAt": "2026-12-13T07:38:40.669Z",
+  "syncNonce": "1797147518654_k0xgvr",
+  "submittedBy": "birbhum — ilambazar",
   "coordinators": {
     "birbhum__nanoor": {
       "key": "birbhum__nanoor",
@@ -26,6 +26,18 @@
       "finalSubmitted": true,
       "submittedAt": "2026-12-13T07:30:17.466Z",
       "submissionNonce": "1797147017466_41dlz",
+      "githubSyncedAt": ""
+    },
+    "birbhum__ilambazar": {
+      "key": "birbhum__ilambazar",
+      "district": "birbhum",
+      "circle": "ilambazar",
+      "phone": "1236547890",
+      "code": "1470",
+      "adminLocked": false,
+      "finalSubmitted": true,
+      "submittedAt": "2026-12-13T07:38:38.643Z",
+      "submissionNonce": "1797147518649_vc0z5",
       "githubSyncedAt": ""
     }
   },
@@ -142,6 +154,63 @@
       ],
       "category": "Group C Boys",
       "entryTimestamp": 1797146733615
+    },
+    {
+      "id": "p-1797139818380-ua8f",
+      "coordinatorKey": "birbhum__nanoor",
+      "districtName": "birbhum",
+      "circleName": "nanoor",
+      "phone": "8514846975",
+      "chestNo": "101",
+      "studentName": "fg",
+      "schoolName": "th",
+      "studentId": "htj",
+      "dob": "2005-05-25",
+      "event": "Long Jump, High Jump",
+      "events": [
+        "Long Jump",
+        "High Jump"
+      ],
+      "category": "Group A Boys",
+      "entryTimestamp": 1797139818380
+    },
+    {
+      "id": "p-1797147504035-ywoo",
+      "coordinatorKey": "birbhum__ilambazar",
+      "districtName": "birbhum",
+      "circleName": "ilambazar",
+      "phone": "1236547890",
+      "chestNo": "102",
+      "studentName": "jrhgbgbg",
+      "schoolName": "fnjngjj",
+      "studentId": "kfnkgn",
+      "dob": "2026-12-23",
+      "event": "200m Run, 100m Sprint",
+      "events": [
+        "200m Run",
+        "100m Sprint"
+      ],
+      "category": "Group C Boys",
+      "entryTimestamp": 1797147504035
+    },
+    {
+      "id": "p-1797147516106-9r0a",
+      "coordinatorKey": "birbhum__ilambazar",
+      "districtName": "birbhum",
+      "circleName": "ilambazar",
+      "phone": "1236547890",
+      "chestNo": "103",
+      "studentName": "jgjg",
+      "schoolName": "fnwjgnh",
+      "studentId": "nfjsbgnj",
+      "dob": "2026-12-17",
+      "event": "100m Sprint, High Jump",
+      "events": [
+        "100m Sprint",
+        "High Jump"
+      ],
+      "category": "Group C Girls",
+      "entryTimestamp": 1797147516106
     }
   ],
   "events": [
