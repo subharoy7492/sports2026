@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-13T06:40:08.465Z",
-  "syncNonce": "1797144007471_eru8lz",
-  "submittedBy": "Birbhum — Labpur",
+  "updatedAt": "2026-12-13T07:25:42.223Z",
+  "syncNonce": "1797146740372_9294cy",
+  "submittedBy": "Birbhum — Nanoor",
   "coordinators": {
     "birbhum__nanoor": {
       "key": "birbhum__nanoor",
@@ -13,30 +13,11 @@
       "adminLocked": false,
       "finalSubmitted": true,
       "githubSyncedAt": "",
-      "submittedAt": "2026-12-13T04:38:39.721Z"
+      "submittedAt": "2026-12-13T07:25:40.365Z",
+      "submissionNonce": "1797146740365_f1gnl"
     }
   },
   "participants": [
-    {
-      "id": "p-1797136715114-5miq",
-      "coordinatorKey": "birbhum__nanoor",
-      "coordinatorName": "Sroy",
-      "districtName": "Birbhum",
-      "circleName": "Nanoor",
-      "phone": "1234567890",
-      "chestNo": "101",
-      "studentName": "Ghh",
-      "schoolName": "Vhhh",
-      "studentId": "Ghh",
-      "dob": "2026-12-03",
-      "event": "High Jump, Shot Put",
-      "events": [
-        "High Jump",
-        "Shot Put"
-      ],
-      "category": "Group A Boys",
-      "entryTimestamp": 1797136715115
-    },
     {
       "id": "p-1797138405334-33m4",
       "coordinatorName": "",
@@ -91,6 +72,45 @@
       ],
       "category": "Group C Boys",
       "entryTimestamp": 1797143966364
+    },
+    {
+      "id": "p-1797136715114-5miq",
+      "coordinatorKey": "birbhum__nanoor",
+      "coordinatorName": "Sroy",
+      "districtName": "Birbhum",
+      "circleName": "Nanoor",
+      "phone": "1234567890",
+      "chestNo": "101",
+      "studentName": "Ghh",
+      "schoolName": "Vhhh",
+      "studentId": "Ghh",
+      "dob": "2026-12-03",
+      "event": "High Jump, Shot Put",
+      "events": [
+        "High Jump",
+        "Shot Put"
+      ],
+      "category": "Group A Boys",
+      "entryTimestamp": 1797136715115
+    },
+    {
+      "id": "p-1797146733615-00zd",
+      "coordinatorKey": "birbhum__nanoor",
+      "districtName": "Birbhum",
+      "circleName": "Nanoor",
+      "phone": "1234567890",
+      "chestNo": "102",
+      "studentName": "Ghh",
+      "schoolName": "Jwj",
+      "studentId": "Hs",
+      "dob": "2026-12-02",
+      "event": "Shot Put, Relay",
+      "events": [
+        "Shot Put",
+        "Relay"
+      ],
+      "category": "Group C Boys",
+      "entryTimestamp": 1797146733615
     }
   ],
   "events": [
